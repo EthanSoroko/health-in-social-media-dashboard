@@ -6,6 +6,7 @@ The dashboard reads everything from this folder when the page loads. Adding a co
 ```
 data/
   subreddits.json                  list of communities shown in the dropdown
+  model_results.json               scores for the Model Performance table on the Models page (edited by hand)
   subreddits/
     kallmann_syndrome/
       posts.json                   required
@@ -100,6 +101,32 @@ Without it, the "Actual vs. Predicted" section says there are no predictions for
 | `models`     | Models in the dropdown. `name` is what's shown.                                                      |
 | `categories` | Bars on the chart, in order                                                                          |
 | `posts`      | One array per test post: `[date, actual category, prediction of model 1, prediction of model 2, ...]`, with predictions in `models` order |
+
+## model_results.json
+
+Scores for the Model Performance table on the Models page. The table has one column group per
+community in `subreddits.json` and one column per metric; a score that isn't in the file shows
+as "—", and the best score in each column is bold. Edit the file by hand when new results come in.
+
+```json
+{
+  "task": "Post type",
+  "metrics": [{"id": "accuracy", "name": "Accuracy"}, {"id": "macro_f1", "name": "Macro F1"}, ...],
+  "models": [
+    {"name": "TF-IDF + LR", "results": {"kallmann_syndrome": {"accuracy": 0.547, "macro_f1": 0.401}}},
+    ...
+  ]
+}
+```
+
+| Field     | Meaning                                                                                       |
+|-----------|-----------------------------------------------------------------------------------------------|
+| `task`    | What the models classify; shown in the subtitle.                                              |
+| `metrics` | Table columns, in order. `name` is the column header.                                         |
+| `models`  | Table rows, in order. `results` maps a community `name` to its scores, keyed by metric `id`.  |
+
+To add r/XXY results, add an `"XXY": {...}` entry to each model's `results`. To fill in
+precision and recall, add `"precision"` and `"recall"` to a community's scores.
 
 ## comments.json (optional)
 

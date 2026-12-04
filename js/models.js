@@ -10,9 +10,64 @@
 /**
  * Models (models.html). Needs js/common.js.
  *
- * Post Categories: Actual vs. Predicted for the community picked in the card's dropdown.
+ * Model Performance table (data/model_results.json), then Post Categories: Actual vs. Predicted
+ * for the community picked in the card's dropdown.
  * Loads posts.json (for the community's date range) and predictions.json, not comments.json.
  */
+
+// ---------------------------------------------------------------------------
+// Model Performance: one column group per community in data/subreddits.json, one column per
+// metric. Missing values show as "—"; the best value in each column is bold.
+// ---------------------------------------------------------------------------
+const MISSING = '—';
+
+const renderModelPerformance = (results, subreddits) => {
+  const {metrics, models} = results;
+  const columns = subreddits.flatMap(subreddit => metrics.map(metric => ({subreddit, metric})));
+  const valueOf = (model, {subreddit, metric}) => model.results?.[subreddit.name]?.[metric.id] ?? null;
+  const best = columns.map(column => {
+    const values = models.map(model => valueOf(model, column)).filter(value => value !== null);
+    return values.length > 0 ? Math.max(...values) : null;
+  });
+
+  const modelHeader = createElement('th', 'align-bottom', 'Model');
+  modelHeader.scope = 'col';
+  modelHeader.rowSpan = 2;
+  const groupRow = createElement('tr');
+  groupRow.append(modelHeader, ...subreddits.map(subreddit => {
+    const th = createElement('th', 'text-center', subreddit.display_name);
+    th.scope = 'colgroup';
+    th.colSpan = metrics.length;
+    return th;
+  }));
+  const metricRow = createElement('tr');
+  metricRow.append(...columns.map(({metric}) => {
+    const th = createElement('th', 'text-end', metric.name);
+    th.scope = 'col';
+    return th;
+  }));
+
+  const rows = models.map(model => {
+    const nameCell = createElement('th', 'fw-normal', model.name);
+    nameCell.scope = 'row';
+    const row = createElement('tr');
+    row.append(nameCell, ...columns.map((column, index) => {
+      const value = valueOf(model, column);
+      const cell = createElement('td', 'text-end', value === null ? MISSING : value.toFixed(3));
+      if (value !== null && value === best[index]) {
+        cell.classList.add('fw-bold');
+      }
+      return cell;
+    }));
+    return row;
+  });
+
+  const table = document.getElementById('model-performance-table');
+  table.tHead.replaceChildren(groupRow, metricRow);
+  table.tBodies[0].replaceChildren(...rows);
+  document.getElementById('model-performance-subtitle').textContent =
+    `${results.task} classification, scores on each community's test set. Best value in each column in bold; ${MISSING} means not available yet.`;
+};
 
 // ---------------------------------------------------------------------------
 // Predictions chart: actual vs. predicted category counts for the test set
@@ -142,8 +197,19 @@ subredditSelect.addEventListener('change', () => {
   updatePredictionsSection();
 });
 
+const loadModelPerformance = async subreddits => {
+  try {
+    renderModelPerformance(await fetchJSON('data/model_results.json'), subreddits);
+  } catch (error) {
+    document.getElementById('model-performance-subtitle').textContent = error.message;
+  }
+};
+
 const init = async () => {
   const data = await loadCommunities({predictions: true});
+  if (data) {
+    loadModelPerformance(data.subreddits);
+  }
   const first = fillCommunitySelect(subredditSelect, data);
   if (!first) {
     return;

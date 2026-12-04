@@ -22,7 +22,7 @@ Use a local server rather than opening `index.html` directly, because browsers b
 |---|---|---|
 | `index.html` (Dashboard) | Stat cards, Posts per Month, poster/post types and the posts list, with the Posts \| Comments toggle | `js/dashboard.js` |
 | `compare.html` (Compare Communities) | Every community side by side | `js/compare.js` |
-| `models.html` (Models) | Post Categories: Actual vs. Predicted | `js/models.js` |
+| `models.html` (Models) | Model Performance table; Post Categories: Actual vs. Predicted | `js/models.js` |
 
 All three pages load `js/common.js` first (data loading, colors, formatting, the date range control).
 The sidebar is written out in each page; when adding a page, add its link to all of them.

@@ -774,6 +774,21 @@
       <div class="body flex-grow-1">
         <div class="container-lg px-4">
           <div class="alert alert-danger mb-4 d-none" id="load-error" role="alert"></div>
+          <!-- Model performance table: filled in js/models.js from data/model_results.json -->
+          <div class="card mb-4" id="model-performance">
+            <div class="card-body">
+              <h4 class="card-title mb-0">Model Performance</h4>
+              <div class="small text-body-secondary mb-3" id="model-performance-subtitle"></div>
+              <div class="table-responsive">
+                <table class="table table-sm mb-0 model-performance-table" id="model-performance-table">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="small text-body-secondary mt-2">The chart below shows only TF-IDF + LR and TF-IDF + SVM for now.</div>
+            </div>
+          </div>
+          <!-- /.card-->
           <!-- Model results: drawn in js/models.js -->
           <div class="card mb-4 dashboard-section" id="predictions">
             <div class="card-body">

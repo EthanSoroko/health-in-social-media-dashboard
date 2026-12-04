@@ -1,0 +1,18 @@
+{
+  "task": "Post type",
+  "metrics": [
+    {"id": "accuracy", "name": "Accuracy"},
+    {"id": "macro_f1", "name": "Macro F1"},
+    {"id": "precision", "name": "Precision"},
+    {"id": "recall", "name": "Recall"}
+  ],
+  "models": [
+    {"name": "Majority-class baseline", "results": {"kallmann_syndrome": {"accuracy": 0.426, "macro_f1": 0.149}}},
+    {"name": "Stratified random baseline", "results": {"kallmann_syndrome": {"accuracy": 0.236, "macro_f1": 0.178}}},
+    {"name": "TF-IDF + LR", "results": {"kallmann_syndrome": {"accuracy": 0.547, "macro_f1": 0.401}}},
+    {"name": "TF-IDF + SVM", "results": {"kallmann_syndrome": {"accuracy": 0.520, "macro_f1": 0.349}}},
+    {"name": "DistilBERT (max 256)", "results": {"kallmann_syndrome": {"accuracy": 0.622, "macro_f1": 0.394}}},
+    {"name": "DistilBERT (max 512)", "results": {"kallmann_syndrome": {"accuracy": 0.669, "macro_f1": 0.462}}},
+    {"name": "Qwen3-4B few-shot", "results": {"kallmann_syndrome": {"accuracy": 0.676, "macro_f1": 0.568}}}
+  ]
+}

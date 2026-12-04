@@ -180,3 +180,12 @@ body .chartjs-tooltip {
 .about-text > ul {
   max-width: 48rem;
 }
+
+/* Models: Model Performance table */
+.model-performance-table td,
+.model-performance-table th {
+  white-space: nowrap;
+}
+.model-performance-table td {
+  font-variant-numeric: tabular-nums;
+}
