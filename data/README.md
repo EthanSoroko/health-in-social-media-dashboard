@@ -22,6 +22,9 @@ data/
     bertopic_merge_free_topic_results.csv   BERTopic results, copied unchanged from the team's analysis repo
     topic_labels.csv               short label for each topic (columns: topic, label), edited by hand
     topics.json                    Topics Across Communities on compare.html (written by scripts/build_topics.py)
+    bertopic_kallmann_reddit_vs_focus_groups_results.csv   BERTopic results for r/kallmann_syndrome vs. focus groups, copied unchanged
+    focus_group_labels.csv         short label for each of those topics (columns: topic, label), edited by hand
+    focus_groups.json              r/kallmann_syndrome vs. Focus Groups on compare.html (written by scripts/build_topics.py)
   labeled/                         labeled CSV exports, source for posts.json and comments.json (not read by the page)
 ```
 
@@ -248,11 +251,11 @@ What the Comments view shows:
 
 ## Building the files with the scripts
 
-### Topics (topics.json)
+### Topics (topics.json and focus_groups.json)
 
 ```
-python3 scripts/build_topics.py           # write data/topics/topics.json
-python3 scripts/build_topics.py --check   # check that it's up to date
+python3 scripts/build_topics.py           # write data/topics/topics.json and focus_groups.json
+python3 scripts/build_topics.py --check   # check that both are up to date
 ```
 
 Rerun it after changing `topic_labels.csv` or replacing the BERTopic results CSV. Every topic in the
@@ -262,6 +265,13 @@ the ones that do, for the note under the subtitle. Topic -1 (documents that fit 
 the "fit no topic" percentage in the subtitle. Topics are grouped by the CSV's `category` column and
 sorted within a group by the size of `diff`, the r/XXY minus r/kallmann_syndrome difference from a
 regression adjusted for length and post vs. comment, so it isn't exactly the gap between the two shares.
+
+focus_groups.json comes from `bertopic_kallmann_reddit_vs_focus_groups_results.csv` (from the team repo's
+`CrossCommunity/bertopic_kallmann_reddit_vs_focus_groups.ipynb`) and `focus_group_labels.csv`; rerun the
+script after replacing either. Topics are grouped by the CSV's `category`: "Reddit" or "Focus group" when at
+least 80% of a topic's sentences come from that source, "Both" (shown as "Less than 4× apart") otherwise.
+Topics whose `robust` is False (the same group in fewer than half of the 9 reruns) get a `*` on the page.
+Groups are sorted by the gap between the two shares. Every topic in the results needs a label.
 
 ### From the labeled CSVs (posts.json and comments.json)
 

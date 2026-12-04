@@ -21,7 +21,7 @@ Use a local server rather than opening `index.html` directly, because browsers b
 | Page | Shows | Script |
 |---|---|---|
 | `index.html` (Dashboard) | Stat cards, Posts per Month, poster/post types and the posts list, with the Posts \| Comments toggle | `js/dashboard.js` |
-| `compare.html` (Compare Communities) | Every community side by side | `js/compare.js` |
+| `compare.html` (Compare Communities) | Every community side by side, Topics Across Communities, and r/kallmann_syndrome vs. Focus Groups (topic data from `scripts/build_topics.py`) | `js/compare.js` |
 | `models.html` (Models) | Model Performance, Actual vs. Predicted, Confusion Matrix, Topic Map (data from `scripts/build_models.py`; see "Updating model results" in `data/README.md`) | `js/models.js` |
 
 All three pages load `js/common.js` first (data loading, colors, formatting, the date range control).

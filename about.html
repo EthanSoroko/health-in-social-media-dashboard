@@ -809,7 +809,9 @@
               <h6 class="text-body-secondary">Predicting Post Type</h6>
               <p>We compared models that predict a post's type from its text against two baselines: always predicting the most common type (majority) and predicting types at random in proportion to how often they occur (stratified). The models were logistic regression and a linear SVM on TF-IDF features, DistilBERT, and Qwen3-4B given a few labeled examples in its prompt (few-shot). Each was evaluated with accuracy and macro F1, which weights every post type equally, so rare types count as much as common ones.</p>
               <h6 class="text-body-secondary">Topic Modeling</h6>
-              <p class="mb-0">We fit one BERTopic model to the posts and comments of both communities together, so the topics are shared and can be compared across communities. Condition names were masked first, so topics reflect what people discuss rather than which community they are in.</p>
+              <p>We fit one BERTopic model to the posts and comments of both communities together, so the topics are shared and can be compared across communities. Condition names were masked first, so topics reflect what people discuss rather than which community they are in.</p>
+              <h6 class="text-body-secondary">Comparison with Focus Groups</h6>
+              <p class="mb-0">We also fit one BERTopic model to sentences from focus groups with Kallmann syndrome patients and an equal-sized random sample of r/kallmann_syndrome sentences. A topic counts as more common in one source when at least 80% of its sentences come from there. We refit the model with nine other Reddit samples to check which topics kept their group.</p>
             </div>
             <div class="card-body border-top about-text">
               <h5>Team</h5>

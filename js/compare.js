@@ -14,7 +14,7 @@
 // ---------------------------------------------------------------------------
 // Compare Communities: every ready community side by side, as shares of its own posts or
 // comments (the communities differ a lot in size). Its date range filters every chart and the table
-// except Topics Across Communities, which shows one fixed BERTopic analysis.
+// except the two topic sections (Topics Across Communities, r/kallmann_syndrome vs. Focus Groups), which show fixed BERTopic analyses.
 // ---------------------------------------------------------------------------
 const MIN_POSTS_PER_YEAR = 10; // fewer posts than this in a year: the trend line leaves a gap
 const compareState = {communities: [], colors: new Map(), from: null, to: null};
@@ -349,21 +349,33 @@ const renderTopics = (data, subreddits) => {
     'No topic was shown to be discussed at equal rates in both communities.' :
     `${pluralize(data.equal_rate_topics, 'topic')} ${data.equal_rate_topics === 1 ? 'was' : 'were'} shown to be discussed at equal rates in both communities.`;
 
-  const legend = document.getElementById('compare-topics-legend');
-  legend.replaceChildren(...data.communities.map(community => {
+  drawTopicGroups({
+    legend: document.getElementById('compare-topics-legend'),
+    container: document.getElementById('compare-topics-groups'),
+    groups: data.groups,
+    series: data.communities.map(community => ({key: community, label: nameOf(community), color: colorOf(community)})),
+    details,
+    axisTitle: 'Share of held-out posts and comments'
+  });
+};
+
+// Draws a legend and one dot chart per group of topics: a row per topic with a dot for each series'
+// share (topic.shares[series.key], 0 to 1) joined by a line. Every group uses the same x axis and
+// label width so the rows line up. details(topic) gives the extra tooltip lines.
+const drawTopicGroups = ({legend, container, groups, series, details, axisTitle, labelOf = topic => topic.label}) => {
+  legend.replaceChildren(...series.map(({label, color}) => {
     const item = createElement('span');
-    item.append(swatch(colorOf(community)), nameOf(community));
+    item.append(swatch(color), label);
     return item;
   }));
 
   // Same x axis for every group: 0 to just past the largest share, rounded up to a whole percent
-  const allTopics = data.groups.flatMap(group => group.topics);
+  const allTopics = groups.flatMap(group => group.topics);
   const xMax = Math.ceil((Math.max(...allTopics.flatMap(topic => Object.values(topic.shares))) * 100) + 0.25);
 
-  const container = document.getElementById('compare-topics-groups');
   container.replaceChildren();
-  for (const [index, group] of data.groups.entries()) {
-    const isLast = index === data.groups.length - 1;
+  for (const [index, group] of groups.entries()) {
+    const isLast = index === groups.length - 1;
     const heading = createElement('h6', 'mt-3 mb-1', group.title);
     const wrapper = createElement('div', 'c-chart-wrapper');
     wrapper.style.height = `${(group.topics.length * TOPIC_ROW_HEIGHT) + (isLast ? 64 : 36)}px`;
@@ -373,18 +385,18 @@ const renderTopics = (data, subreddits) => {
     wrapper.append(canvas);
     container.append(heading, wrapper);
 
-    const shares = community => group.topics.map(topic => topic.shares[community] * 100);
+    const shares = key => group.topics.map(topic => topic.shares[key] * 100);
     const chart = new Chart(canvas, {
       data: {
-        labels: group.topics.map(topic => topic.label),
+        labels: group.topics.map(topic => labelOf(topic)),
         datasets: [
-          ...data.communities.map(community => ({
+          ...series.map(({key, label, color}) => ({
             type: 'line',
-            label: nameOf(community),
-            data: shares(community),
+            label,
+            data: shares(key),
             showLine: false,
-            backgroundColor: colorOf(community),
-            borderColor: colorOf(community),
+            backgroundColor: color,
+            borderColor: color,
             pointRadius: 6,
             pointHoverRadius: 7,
             order: 1
@@ -426,7 +438,7 @@ const renderTopics = (data, subreddits) => {
             border: {color: borderColor()},
             grid: {color: borderColor()},
             ticks: {color: bodyColor(), stepSize: 1, callback: percentTick},
-            title: {display: isLast, text: 'Share of held-out posts and comments', color: bodyColor()}
+            title: {display: isLast, text: axisTitle, color: bodyColor()}
           },
           y: {
             grid: {display: false},
@@ -447,6 +459,58 @@ const loadTopics = async subreddits => {
     renderTopics(await fetchJSON('data/topics/topics.json'), subreddits);
   } catch (error) {
     document.getElementById('compare-topics-subtitle').textContent = error.message;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// r/kallmann_syndrome vs. Focus Groups (data/topics/focus_groups.json, built by
+// scripts/build_topics.py): the same dot charts, comparing one subreddit with focus-group sentences.
+// ---------------------------------------------------------------------------
+const FOCUS_KEY = 'focus_groups';
+
+const renderFocusGroups = (data, subreddits) => {
+  const community = subreddits.find(subreddit => subreddit.name === data.community)?.display_name ?? data.community;
+  const sentences = data.sentences[FOCUS_KEY];
+  const count = value => value.toLocaleString('en-US');
+  const percent = value => `${Math.round(value * 100)}%`;
+  const outliers = Object.values(data.outlier_share);
+  const outlierShare = outliers.reduce((sum, share) => sum + share, 0) / outliers.length;
+  const ratio = Math.round(data.cutoff / (1 - data.cutoff));
+  const unstable = data.groups.some(group => group.topics.some(topic => !topic.robust));
+
+  document.getElementById('compare-focus-subtitle').textContent =
+    `One BERTopic model fit on ${count(sentences)} sentences from focus groups with Kallmann syndrome patients and ` +
+    `an equal-sized random sample of ${community} sentences. ` +
+    `About ${percent(outlierShare)} of sentences fit no topic and aren't shown.`;
+  document.getElementById('compare-focus-cutoff').textContent =
+    `A topic is grouped with a source when at least ${percent(data.cutoff)} of its sentences come from there ` +
+    `(at least ${ratio}× more common). This is a cutoff, not a statistical test.`;
+  document.getElementById('compare-focus-unstable').textContent = unstable ?
+    `* Fell in the same group in fewer than half of ${data.reruns} reruns with other ${community} samples, so less certain.` : '';
+
+  drawTopicGroups({
+    legend: document.getElementById('compare-focus-legend'),
+    container: document.getElementById('compare-focus-groups'),
+    groups: data.groups,
+    series: [
+      {key: data.community, label: community, color: compareState.colors.get(data.community) ?? CATEGORY_COLORS[0]},
+      {key: FOCUS_KEY, label: 'Focus groups', color: CATEGORY_COLORS[2]}
+    ],
+    labelOf: topic => (topic.robust ? topic.label : `${topic.label} *`),
+    details: topic => [
+      `Sentences: ${community} ${count(topic.counts[data.community])}, focus groups ${count(topic.counts[FOCUS_KEY])} (of ${count(sentences)} each)`,
+      `Same group in ${topic.runs_same_group} of ${data.reruns} reruns with other samples`,
+      `Keywords: ${topic.keywords.join(', ')}`
+    ],
+    axisTitle: 'Share of each source\'s sentences'
+  });
+};
+
+const loadFocusGroups = async subreddits => {
+  try {
+    renderFocusGroups(await fetchJSON('data/topics/focus_groups.json'), subreddits);
+  } catch (error) {
+    document.getElementById('compare-focus-subtitle').textContent = error.message;
   }
 };
 
@@ -478,6 +542,9 @@ const init = async () => {
   setupCompare(data ? [...data.loaded.values()] : []);
   if (data && data.loaded.size >= 2) {
     loadTopics(data.subreddits);
+  }
+  if (data) {
+    loadFocusGroups(data.subreddits);
   }
 };
 
