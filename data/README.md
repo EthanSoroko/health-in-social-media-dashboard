@@ -115,6 +115,11 @@ makes (`StratifiedKFold(n_splits=5, shuffle=True, random_state=42)` on the label
 
    which needs pandas and scikit-learn, uses the settings from `baselines_and_tf_idf_models.ipynb`,
    and gives the same predictions every run.
+
+   DistilBERT and Qwen need a GPU: run `CrossValidation/bert_cv_posts.ipynb` and
+   `CrossValidation/qwen_few_shot_cv_posts.ipynb` from the team repo in Colab (T4 GPU) with the fold
+   files uploaded as `cv_folds.zip`. They write `<community>_bert_cv_predictions_<256|512>.csv` and
+   `<community>_qwen_few_shot_cv_predictions.csv`, ready to copy here.
 2. Run, from the repository folder:
 
    ```bash

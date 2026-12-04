@@ -76,6 +76,24 @@
         "macro_precision": 0.109561,
         "macro_recall": 0.081425
       }
+    },
+    {
+      "name": "Qwen3-4B few-shot",
+      "source": "predictions",
+      "file": "kallmann_syndrome_qwen_few_shot_cv_predictions.csv",
+      "n": 737,
+      "folds": 5,
+      "test_set": "a947410aeedd",
+      "accuracy": 0.620132,
+      "macro_f1": 0.543444,
+      "macro_precision": 0.547058,
+      "macro_recall": 0.674867,
+      "std": {
+        "accuracy": 0.029489,
+        "macro_f1": 0.047714,
+        "macro_precision": 0.046403,
+        "macro_recall": 0.020202
+      }
     }
   ]
 }

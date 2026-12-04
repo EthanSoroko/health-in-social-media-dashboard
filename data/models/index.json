@@ -28,7 +28,8 @@
         "Majority-class baseline",
         "Stratified random baseline",
         "TF-IDF + LR",
-        "TF-IDF + SVM"
+        "TF-IDF + SVM",
+        "Qwen3-4B few-shot"
       ]
     },
     {
