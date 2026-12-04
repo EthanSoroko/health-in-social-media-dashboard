@@ -1,14 +1,6 @@
 {
-  "about": "Results entered by hand from the notebooks. scripts/build_models.py shows them for models without prediction files in data/predictions/; a model with prediction files uses the numbers computed from them. Metric ids: accuracy, macro_f1, macro_precision, macro_recall; n is the test-set size.",
+  "about": "Cross-validated results entered by hand, for models without fold prediction files in data/predictions/. Give the mean across the 5 folds of each metric and, optionally, the standard deviations in std; a model with prediction files uses the numbers computed from them. Metric ids: accuracy, macro_f1, macro_precision, macro_recall; n is the number of posts across all folds. Example: {\"name\": \"Qwen3-4B few-shot\", \"results\": {\"kallmann_syndrome\": {\"n\": 737, \"folds\": 5, \"accuracy\": 0.68, \"macro_f1\": 0.55, \"std\": {\"accuracy\": 0.03, \"macro_f1\": 0.04}}}}",
   "tasks": {
-    "posts": [
-      {"name": "Majority-class baseline", "results": {"kallmann_syndrome": {"n": 148, "accuracy": 0.426, "macro_f1": 0.149}}},
-      {"name": "Stratified random baseline", "results": {"kallmann_syndrome": {"n": 148, "accuracy": 0.236, "macro_f1": 0.178}}},
-      {"name": "TF-IDF + LR", "results": {"kallmann_syndrome": {"n": 148, "accuracy": 0.547, "macro_f1": 0.401}}},
-      {"name": "TF-IDF + SVM", "results": {"kallmann_syndrome": {"n": 148, "accuracy": 0.52, "macro_f1": 0.349}}},
-      {"name": "DistilBERT (max 256)", "results": {"kallmann_syndrome": {"n": 148, "accuracy": 0.622, "macro_f1": 0.394}}},
-      {"name": "DistilBERT (max 512)", "results": {"kallmann_syndrome": {"n": 148, "accuracy": 0.669, "macro_f1": 0.462}}},
-      {"name": "Qwen3-4B few-shot", "results": {"kallmann_syndrome": {"n": 148, "accuracy": 0.676, "macro_f1": 0.568}}}
-    ]
+    "posts": []
   }
 }

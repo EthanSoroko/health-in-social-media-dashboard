@@ -23,10 +23,26 @@
       "community": "kallmann_syndrome",
       "task": "posts",
       "predictions": true,
-      "legacy": true,
+      "legacy": false,
       "chart_models": [
+        "Majority-class baseline",
+        "Stratified random baseline",
         "TF-IDF + LR",
-        "TF-IDF + SVM"
+        "TF-IDF + SVM",
+        "Qwen3-4B few-shot"
+      ]
+    },
+    {
+      "community": "XXY",
+      "task": "posts",
+      "predictions": true,
+      "legacy": false,
+      "chart_models": [
+        "Majority-class baseline",
+        "Stratified random baseline",
+        "TF-IDF + LR",
+        "TF-IDF + SVM",
+        "Qwen3-4B few-shot"
       ]
     }
   ],

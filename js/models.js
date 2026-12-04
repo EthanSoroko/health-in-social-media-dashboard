@@ -106,7 +106,11 @@ const renderModelPerformance = () => {
     const row = createElement('tr');
     row.append(nameCell, ...columns.map((column, index) => {
       const value = valueOf(name, column);
-      const cell = createElement('td', 'text-end', value === null ? MISSING : value.toFixed(3));
+      const sd = column.results.models.find(model => model.name === name)?.std?.[column.metric.id];
+      const cell = createElement('td', 'text-end text-nowrap', value === null ? MISSING : value.toFixed(3));
+      if (value !== null && sd !== undefined) {
+        cell.append(createElement('span', 'small fw-normal text-body-secondary', ` ± ${sd.toFixed(3)}`));
+      }
       if (value !== null && value === best[index]) {
         cell.classList.add('fw-bold');
       }
@@ -119,10 +123,10 @@ const renderModelPerformance = () => {
   table.tBodies[0].replaceChildren(...rows);
 
   const {label, noun} = taskInfo();
-  const sizes = groups.filter(({results}) => results.n).map(({results}) => `${displayName(results.community)}: ${pluralize(results.n, `test ${noun}`)}`);
+  const sizes = groups.filter(({results}) => results.n).map(({results}) => `${displayName(results.community)}: ${pluralize(results.n, noun)}`);
   const hasMissing = names.some(name => columns.some(column => valueOf(name, column) === null));
-  subtitle.textContent = `${label} classification${sizes.length > 0 ? ` (${listFormat.format(sizes)})` : ''}. ` +
-    `Best value in each column in bold${hasMissing ? `; ${MISSING} means not available yet` : ''}.`;
+  subtitle.textContent = `${label} classification, 5-fold cross-validation${sizes.length > 0 ? ` (${listFormat.format(sizes)})` : ''}. ` +
+    `Mean ± standard deviation across folds; best mean in each column in bold${hasMissing ? `; ${MISSING} means not available yet` : ''}.`;
 
   // Which table models the chart can't show
   const chartModels = unique(state.index.results.filter(entry => entry.task === state.task).flatMap(entry => entry.chart_models));
@@ -217,14 +221,14 @@ const updatePredictionsChart = () => {
 
   const correct = items.filter(item => item.predicted[modelIndex] === item.actual).length;
   const lines = [
-    `${displayName(community)}, ${formatRange(from, to)}, ${pluralize(items.length, `test ${noun}`)}`,
-    items.length === 0 ? `No test ${noun}s in this range` :
+    `${displayName(community)}, ${formatRange(from, to)}, ${pluralize(items.length, noun)}, each predicted by the model trained on the other four folds`,
+    items.length === 0 ? `No ${noun}s in this range` :
       `${model.name}: ${correct} of ${items.length} correct (${Math.round((100 * correct) / items.length)}%)`
   ];
-  // The table's numbers for this model come from another test set (or were entered by hand)
+  // The table's numbers for this model come from other posts (or were entered by hand)
   const row = state.results.get(keyOf(community, task))?.models.find(entry => entry.name === model.name);
   if (row && row.test_set !== model.test_set) {
-    lines.push(`From ${predictions.legacy ? 'an earlier' : 'a different'} test split (${pluralize(model.n, noun)}) than the table above, so its accuracy differs.`);
+    lines.push(`From different ${noun}s (${pluralize(model.n, noun)}) than the table above, so its accuracy differs.`);
   }
   predictionsSubtitle.replaceChildren(...lines.map(line => createElement('div', '', line)));
 
@@ -344,7 +348,7 @@ const renderConfusion = ({items, modelIndex, model, categories, predictedLabels,
   body.append(...rows);
   document.getElementById('confusion-table').replaceChildren(head, body);
   document.getElementById('confusion-subtitle').textContent =
-    `${model.name}, ${displayName(community)}, ${formatRange(from, to)}, ${pluralize(items.length, `test ${noun}`)}. ` +
+    `${model.name}, ${displayName(community)}, ${formatRange(from, to)}, ${pluralize(items.length, noun)}. ` +
     `Rows are the actual ${label.toLowerCase()}, columns the predicted one; darker cells hold more; recall is the share of each row predicted correctly.`;
 };
 

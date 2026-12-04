@@ -1,0 +1,99 @@
+{
+  "community": "XXY",
+  "task": "posts",
+  "label": "Post type",
+  "noun": "post",
+  "n": 1106,
+  "models": [
+    {
+      "name": "Majority-class baseline",
+      "source": "predictions",
+      "file": "xxy_cv_baseline_predictions.csv",
+      "n": 1106,
+      "folds": 5,
+      "test_set": "20bc37708d9f",
+      "accuracy": 0.446655,
+      "macro_f1": 0.154375,
+      "macro_precision": 0.111664,
+      "macro_recall": 0.25,
+      "std": {
+        "accuracy": 0.001999,
+        "macro_f1": 0.000478,
+        "macro_precision": 0.0005,
+        "macro_recall": 0.0
+      }
+    },
+    {
+      "name": "Stratified random baseline",
+      "source": "predictions",
+      "file": "xxy_cv_baseline_predictions.csv",
+      "n": 1106,
+      "folds": 5,
+      "test_set": "20bc37708d9f",
+      "accuracy": 0.353544,
+      "macro_f1": 0.255,
+      "macro_precision": 0.255639,
+      "macro_recall": 0.256663,
+      "std": {
+        "accuracy": 0.041575,
+        "macro_f1": 0.030222,
+        "macro_precision": 0.030673,
+        "macro_recall": 0.030056
+      }
+    },
+    {
+      "name": "TF-IDF + LR",
+      "source": "predictions",
+      "file": "xxy_cv_baseline_predictions.csv",
+      "n": 1106,
+      "folds": 5,
+      "test_set": "20bc37708d9f",
+      "accuracy": 0.647356,
+      "macro_f1": 0.672902,
+      "macro_precision": 0.722921,
+      "macro_recall": 0.649802,
+      "std": {
+        "accuracy": 0.031461,
+        "macro_f1": 0.058562,
+        "macro_precision": 0.025652,
+        "macro_recall": 0.079898
+      }
+    },
+    {
+      "name": "TF-IDF + SVM",
+      "source": "predictions",
+      "file": "xxy_cv_baseline_predictions.csv",
+      "n": 1106,
+      "folds": 5,
+      "test_set": "20bc37708d9f",
+      "accuracy": 0.643765,
+      "macro_f1": 0.664674,
+      "macro_precision": 0.720942,
+      "macro_recall": 0.637034,
+      "std": {
+        "accuracy": 0.008477,
+        "macro_f1": 0.050129,
+        "macro_precision": 0.009382,
+        "macro_recall": 0.071783
+      }
+    },
+    {
+      "name": "Qwen3-4B few-shot",
+      "source": "predictions",
+      "file": "xxy_qwen_few_shot_cv_predictions.csv",
+      "n": 1106,
+      "folds": 5,
+      "test_set": "20bc37708d9f",
+      "accuracy": 0.666345,
+      "macro_f1": 0.587463,
+      "macro_precision": 0.593468,
+      "macro_recall": 0.738298,
+      "std": {
+        "accuracy": 0.044211,
+        "macro_f1": 0.060513,
+        "macro_precision": 0.057273,
+        "macro_recall": 0.026491
+      }
+    }
+  ]
+}

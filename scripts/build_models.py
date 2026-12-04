@@ -2,26 +2,31 @@
 
     python3 scripts/build_models.py
 
-Reads every CSV in data/predictions/:
-  - Prediction files from the team notebooks (test_predictions.csv, bert_predictions.csv,
-    qwen_few_shot_predictions.csv, and the same for XXY or comments). Column names may vary: the
-    script finds the id column, the text column, the actual label column and one prediction
-    column per model, and prints what it found.
+Every result on the Models page comes from 5-fold cross-validation. Reads every CSV in
+data/predictions/:
+  - Cross-validated prediction files: one row per post or comment, each predicted by a model
+    trained on the other folds, with a fold column (fold, cv_fold, fold_id or kfold), such as
+    qwen_few_shot_cv_predictions.csv from the team's notebooks or the files written by
+    scripts/cv_baselines.py. Column names may vary: the script finds the id column, the text
+    column, the fold column, the actual label column and one prediction column per model, and
+    prints what it found. A file without a fold column (an 80/20 test split) is skipped.
   - A topic map CSV (columns id, x, y, topic), passed to scripts/build_topic_map.py.
 
 Each file's rows are matched to a community and to posts or comments by their ids (or, for a
 file without ids, by their text, using the ids in the other files). For each community and task
 (posts, comments) with predictions it writes:
     data/models/<community>/<task>/predictions.json    Actual vs. Predicted chart, confusion matrix
-    data/models/<community>/<task>/model_results.json  accuracy, macro precision/recall/F1, test-set size
+    data/models/<community>/<task>/model_results.json  mean and standard deviation across folds of accuracy,
+                                                       macro precision/recall/F1, and the number of posts
 and data/models/index.json, which tells the page what exists. data/models/ is rebuilt each run.
 
-Results entered by hand in data/model_results.json are kept for models without prediction files.
-When a model has both, the numbers computed from its predictions are used, and any that differ
-from the hand-entered ones by more than 0.005 are printed.
+Each metric is computed per fold (macro averages over that fold's labels, like the notebooks)
+and reported as the mean and sample standard deviation across folds.
 
-Until a community has prediction CSVs, its old data/subreddits/<name>/predictions.json (from
-scripts/build_predictions_data.py, an earlier test split) is used for the chart, marked as earlier.
+Results entered by hand in data/model_results.json (cross-validated means, with optional standard
+deviations) are kept for models without prediction files. When a model has both, the numbers
+computed from its predictions are used, and any that differ from the hand-entered ones by more
+than 0.005 are printed.
 
 Options:
     --data-dir DIR   read and write DIR instead of data/ (to test with files outside the repo)
@@ -57,6 +62,7 @@ TOLERANCE = 0.005
 # Column names the notebooks use, most likely first (compared in lower case)
 ID_COLUMNS = ["id", "comment_id", "post_id", "name"]
 TEXT_COLUMNS = ["model_text", "text", "clean_text", "body", "selftext", "title"]
+FOLD_COLUMNS = ["fold", "cv_fold", "fold_id", "kfold"]
 ACTUAL_COLUMNS = ["actual_label", "actual", "true_label", "label", "y_true", "gold", "self_labeled_what", "labeled_what", "what"]
 
 warnings = []
@@ -138,6 +144,20 @@ def scores(actual, predicted):
     }
 
 
+def cv_scores(model):
+    """Mean and sample standard deviation across folds of each metric, and the number of folds."""
+    by_fold = defaultdict(list)
+    for key, fold in model["folds"].items():
+        by_fold[fold].append(key)
+    per_fold = [scores({k: model["actual"][k] for k in keys}, {k: model["predicted"][k] for k in keys})
+                for keys in by_fold.values()]
+    count = len(per_fold)
+    mean = {metric: sum(s[metric] for s in per_fold) / count for metric in METRICS}
+    std = {metric: (sum((s[metric] - mean[metric]) ** 2 for s in per_fold) / (count - 1)) ** 0.5 if count > 1 else 0.0
+           for metric in METRICS}
+    return mean, std, count
+
+
 def read_csv(path):
     with path.open(encoding="utf-8-sig", newline="") as file:
         reader = csv.DictReader(file)
@@ -181,10 +201,14 @@ def read_prediction_file(path, communities, text_to_id, groups):
         return
     id_column = find_column(fields, ID_COLUMNS)
     text_column = find_column(fields, TEXT_COLUMNS)
+    fold_column = find_column(fields, FOLD_COLUMNS)
     prediction_columns = [f for f in fields if is_prediction_column(f)]
-    print(f"  id column: {id_column or 'none'}; text column: {text_column or 'none'}")
+    print(f"  id column: {id_column or 'none'}; text column: {text_column or 'none'}; fold column: {fold_column or 'none'}")
     if not prediction_columns:
         print("  no prediction columns; used only to look up ids by text")
+        return
+    if not fold_column:
+        warn(f"{path.name}: no fold column, so not cross-validated; skipped (the Models page shows 5-fold CV results only)")
         return
 
     # Each row's key: its post or comment id, else (no id column) its text looked up in the
@@ -249,27 +273,13 @@ def read_prediction_file(path, communities, text_to_id, groups):
             warn(f"{path.name}, {column}: {note}")
         if name in group:
             warn(f"{name} is in both {group[name]['file']} and {path.name}; using {path.name}")
-        actual, predicted = {}, {}
+        actual, predicted, folds = {}, {}, {}
         for key, row in zip(keys, rows):
             if row[actual_column].strip():
                 actual[key] = row[actual_column].strip()
                 predicted[key] = row[column].strip() or "(blank)"
-        group[name] = {"file": path.name, "actual": actual, "predicted": predicted}
-
-
-def legacy_predictions(community, data_dir):
-    """The old chart file (earlier test split), converted, or None."""
-    path = data_dir / "subreddits" / community["name"] / "predictions.json"
-    if not path.exists():
-        return None
-    old = json.loads(path.read_text(encoding="utf-8"))
-    count = len(old["posts"])
-    return {
-        "categories": old["categories"],
-        "models": [{"name": m["name"], "n": count, "test_set": "earlier"} for m in old["models"]],
-        "items": [[None, date, actual, *predicted] for date, actual, *predicted in old["posts"]],
-        "legacy": True,
-    }
+                folds[key] = row[fold_column].strip()
+        group[name] = {"file": path.name, "actual": actual, "predicted": predicted, "folds": folds}
 
 
 def model_sort_key(name):
@@ -348,14 +358,16 @@ def main():
                     test_set = test_set_id(model["actual"])
                     test_sets.setdefault(test_set, []).append(name)
                     predictions["models"].append({"name": name, "n": len(model["actual"]), "test_set": test_set})
+                    mean, std, fold_count = cv_scores(model)
+                    if fold_count != 5:
+                        warn(f"{community['display_name']} {task}, {name}: {fold_count} folds in {model['file']} (expected 5)")
                     rows.append({"name": name, "source": "predictions", "file": model["file"],
-                                 "n": len(model["actual"]), "test_set": test_set,
-                                 **{k: round(v, 4) for k, v in scores(model["actual"], model["predicted"]).items()}})
+                                 "n": len(model["actual"]), "folds": fold_count, "test_set": test_set,
+                                 **{k: round(v, 6) for k, v in mean.items()},
+                                 "std": {k: round(v, 6) for k, v in std.items()}})
                 if len(test_sets) > 1:
                     sets = "; ".join(f"{', '.join(n)}: {len(models[n[0]]['actual'])} {task}" for n in test_sets.values())
                     warn(f"{community['display_name']} {task}: models were tested on different {task} ({sets})")
-            elif task == "posts":
-                predictions = legacy_predictions(community, data_dir)
 
             # Hand-entered results: compare with computed ones, keep the rest
             for name, values in hand_models.items():
@@ -366,8 +378,10 @@ def main():
                             print(f"  {community['display_name']} {task}, {name}: {metric} is {computed[metric]:.3f} "
                                   f"from the predictions, {values[metric]:.3f} in model_results.json (using {computed[metric]:.3f})")
                 else:
-                    rows.append({"name": name, "source": "hand-entered", "n": values.get("n"), "test_set": None,
-                                 **{metric: values[metric] for metric in METRICS if metric in values}})
+                    rows.append({"name": name, "source": "hand-entered", "n": values.get("n"),
+                                 "folds": values.get("folds"), "test_set": None,
+                                 **{metric: values[metric] for metric in METRICS if metric in values},
+                                 "std": {metric: sd for metric, sd in values.get("std", {}).items() if metric in METRICS}})
             if not rows and not predictions:
                 continue
             rows.sort(key=lambda row: model_sort_key(row["name"]))
@@ -386,15 +400,15 @@ def main():
                                      "legacy": bool(predictions and predictions["legacy"]),
                                      "chart_models": [m["name"] for m in predictions["models"]] if predictions else []})
 
-            print(f"{community['display_name']}, {task}" + (f" ({results['n']} test {task})" if results["n"] else ""))
-            print(f"  {'model':<28}{'n':>5}{'acc':>8}{'F1':>8}{'prec':>8}{'recall':>8}  source")
-            fmt = lambda row, k: f"{row[k]:>8.3f}" if row.get(k) is not None else f"{'—':>8}"
+            print(f"{community['display_name']}, {task}" + (f" ({results['n']} {task}, 5-fold CV)" if results["n"] else ""))
+            print(f"  {'model (mean ± sd across folds)':<31}{'n':>5}{'acc':>14}{'F1':>14}{'prec':>14}{'recall':>14}  source")
+            fmt = lambda row, k: (f"{row[k]:>7.3f} ± {row['std'][k]:.3f}" if k in row.get("std", {}) else
+                                  f"{row[k]:>7.3f}" + " " * 7 if row.get(k) is not None else f"{'—':>14}")
             for row in rows:
-                print(f"  {row['name']:<28}{row.get('n') or '—':>5}{fmt(row, 'accuracy')}{fmt(row, 'macro_f1')}"
+                print(f"  {row['name']:<31}{row.get('n') or '—':>5}{fmt(row, 'accuracy')}{fmt(row, 'macro_f1')}"
                       f"{fmt(row, 'macro_precision')}{fmt(row, 'macro_recall')}  {row.get('file', row['source'])}")
             if predictions:
-                note = " (earlier test split from data/subreddits, until prediction CSVs are added)" if predictions["legacy"] else ""
-                print(f"  chart: {', '.join(m['name'] for m in predictions['models'])}{note}")
+                print(f"  chart: {', '.join(m['name'] for m in predictions['models'])}")
 
     # Topic map
     if len(map_files) > 1:

@@ -1,0 +1,516 @@
+{
+  "community": "kallmann_syndrome",
+  "sentences": {
+    "kallmann_syndrome": 2405,
+    "focus_groups": 2405
+  },
+  "cutoff": 0.8,
+  "reruns": 9,
+  "outlier_share": {
+    "kallmann_syndrome": 0.43742203742203745,
+    "focus_groups": 0.4386694386694387
+  },
+  "groups": [
+    {
+      "category": "reddit",
+      "title": "More in r/kallmann_syndrome",
+      "topics": [
+        {
+          "topic": 8,
+          "label": "Injections & dosing",
+          "keywords": [
+            "injection",
+            "dose",
+            "injections",
+            "weeks"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.05197505197505198,
+            "focus_groups": 0.0004158004158004158
+          },
+          "counts": {
+            "kallmann_syndrome": 125,
+            "focus_groups": 1
+          },
+          "runs_found": 8,
+          "runs_same_group": 8,
+          "robust": true
+        },
+        {
+          "topic": 10,
+          "label": "Genital size & growth",
+          "keywords": [
+            "size",
+            "testicles",
+            "growth",
+            "penis"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.04698544698544699,
+            "focus_groups": 0.0012474012474012475
+          },
+          "counts": {
+            "kallmann_syndrome": 113,
+            "focus_groups": 3
+          },
+          "runs_found": 9,
+          "runs_same_group": 9,
+          "robust": true
+        },
+        {
+          "topic": 13,
+          "label": "Testosterone levels",
+          "keywords": [
+            "testosterone",
+            "therapy",
+            "levels",
+            "low"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.03866943866943867,
+            "focus_groups": 0.0012474012474012475
+          },
+          "counts": {
+            "kallmann_syndrome": 93,
+            "focus_groups": 3
+          },
+          "runs_found": 7,
+          "runs_same_group": 7,
+          "robust": true
+        },
+        {
+          "topic": 7,
+          "label": "Meeting other patients",
+          "keywords": [
+            "ks",
+            "patients",
+            "having",
+            "friends"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.043243243243243246,
+            "focus_groups": 0.009147609147609148
+          },
+          "counts": {
+            "kallmann_syndrome": 104,
+            "focus_groups": 22
+          },
+          "runs_found": 9,
+          "runs_same_group": 9,
+          "robust": true
+        },
+        {
+          "topic": 17,
+          "label": "Estrogen & progesterone",
+          "keywords": [
+            "hormones",
+            "estrogen",
+            "hormone",
+            "progesterone"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.029521829521829523,
+            "focus_groups": 0.0004158004158004158
+          },
+          "counts": {
+            "kallmann_syndrome": 71,
+            "focus_groups": 1
+          },
+          "runs_found": 3,
+          "runs_same_group": 3,
+          "robust": false
+        }
+      ]
+    },
+    {
+      "category": "focus group",
+      "title": "More in focus groups",
+      "topics": [
+        {
+          "topic": 2,
+          "label": "Family",
+          "keywords": [
+            "family",
+            "brother",
+            "brothers",
+            "talk"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.006652806652806653,
+            "focus_groups": 0.0632016632016632
+          },
+          "counts": {
+            "kallmann_syndrome": 16,
+            "focus_groups": 152
+          },
+          "runs_found": 9,
+          "runs_same_group": 9,
+          "robust": true
+        },
+        {
+          "topic": 11,
+          "label": "Genetic testing",
+          "keywords": [
+            "genetic",
+            "testing",
+            "test",
+            "think"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.0008316008316008316,
+            "focus_groups": 0.04656964656964657
+          },
+          "counts": {
+            "kallmann_syndrome": 2,
+            "focus_groups": 112
+          },
+          "runs_found": 9,
+          "runs_same_group": 9,
+          "robust": true
+        },
+        {
+          "topic": 6,
+          "label": "Decisions about research",
+          "keywords": [
+            "important",
+            "decision",
+            "research",
+            "think"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.009147609147609148,
+            "focus_groups": 0.051143451143451146
+          },
+          "counts": {
+            "kallmann_syndrome": 22,
+            "focus_groups": 123
+          },
+          "runs_found": 2,
+          "runs_same_group": 1,
+          "robust": false
+        },
+        {
+          "topic": 3,
+          "label": "General conversation",
+          "keywords": [
+            "thats",
+            "know",
+            "think",
+            "dont"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.013305613305613306,
+            "focus_groups": 0.05405405405405406
+          },
+          "counts": {
+            "kallmann_syndrome": 32,
+            "focus_groups": 130
+          },
+          "runs_found": 9,
+          "runs_same_group": 2,
+          "robust": false
+        },
+        {
+          "topic": 12,
+          "label": "Information privacy",
+          "keywords": [
+            "information",
+            "privacy",
+            "private",
+            "concerns"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.0033264033264033266,
+            "focus_groups": 0.03700623700623701
+          },
+          "counts": {
+            "kallmann_syndrome": 8,
+            "focus_groups": 89
+          },
+          "runs_found": 9,
+          "runs_same_group": 9,
+          "robust": true
+        },
+        {
+          "topic": 14,
+          "label": "Hard to talk about",
+          "keywords": [
+            "talk",
+            "know",
+            "people",
+            "hard"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.004158004158004158,
+            "focus_groups": 0.035343035343035345
+          },
+          "counts": {
+            "kallmann_syndrome": 10,
+            "focus_groups": 85
+          },
+          "runs_found": 8,
+          "runs_same_group": 7,
+          "robust": true
+        },
+        {
+          "topic": 21,
+          "label": "Genes & mutations",
+          "keywords": [
+            "genes",
+            "gene",
+            "know",
+            "mutated"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.002079002079002079,
+            "focus_groups": 0.019542619542619544
+          },
+          "counts": {
+            "kallmann_syndrome": 5,
+            "focus_groups": 47
+          },
+          "runs_found": 9,
+          "runs_same_group": 9,
+          "robust": true
+        }
+      ]
+    },
+    {
+      "category": "both",
+      "title": "Less than 4× apart",
+      "topics": [
+        {
+          "topic": 0,
+          "label": "Social life & dating",
+          "keywords": [
+            "facebook",
+            "age",
+            "time",
+            "friends"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.07983367983367984,
+            "focus_groups": 0.0316008316008316
+          },
+          "counts": {
+            "kallmann_syndrome": 192,
+            "focus_groups": 76
+          },
+          "runs_found": 6,
+          "runs_same_group": 4,
+          "robust": false
+        },
+        {
+          "topic": 1,
+          "label": "Kallmann syndrome",
+          "keywords": [
+            "kallmann",
+            "syndrome",
+            "kallmanns",
+            "chh"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.06528066528066528,
+            "focus_groups": 0.035343035343035345
+          },
+          "counts": {
+            "kallmann_syndrome": 157,
+            "focus_groups": 85
+          },
+          "runs_found": 9,
+          "runs_same_group": 9,
+          "robust": true
+        },
+        {
+          "topic": 9,
+          "label": "Blood samples & results",
+          "keywords": [
+            "blood",
+            "results",
+            "test",
+            "testing"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.010810810810810811,
+            "focus_groups": 0.03991683991683992
+          },
+          "counts": {
+            "kallmann_syndrome": 26,
+            "focus_groups": 96
+          },
+          "runs_found": 4,
+          "runs_same_group": 3,
+          "robust": false
+        },
+        {
+          "topic": 16,
+          "label": "Starting treatment",
+          "keywords": [
+            "treatment",
+            "start",
+            "starting",
+            "started"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.02286902286902287,
+            "focus_groups": 0.007068607068607069
+          },
+          "counts": {
+            "kallmann_syndrome": 55,
+            "focus_groups": 17
+          },
+          "runs_found": 8,
+          "runs_same_group": 8,
+          "robust": true
+        },
+        {
+          "topic": 20,
+          "label": "Children",
+          "keywords": [
+            "children",
+            "kids",
+            "child",
+            "nieces"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.007068607068607069,
+            "focus_groups": 0.01787941787941788
+          },
+          "counts": {
+            "kallmann_syndrome": 17,
+            "focus_groups": 43
+          },
+          "runs_found": 4,
+          "runs_same_group": 4,
+          "robust": false
+        },
+        {
+          "topic": 4,
+          "label": "Patients & medical care",
+          "keywords": [
+            "condition",
+            "patients",
+            "patient",
+            "medical"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.027442827442827444,
+            "focus_groups": 0.03783783783783784
+          },
+          "counts": {
+            "kallmann_syndrome": 66,
+            "focus_groups": 91
+          },
+          "runs_found": 5,
+          "runs_same_group": 5,
+          "robust": true
+        },
+        {
+          "topic": 5,
+          "label": "Smell / anosmia",
+          "keywords": [
+            "smell",
+            "sense",
+            "taste",
+            "like"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.03492723492723493,
+            "focus_groups": 0.028274428274428276
+          },
+          "counts": {
+            "kallmann_syndrome": 84,
+            "focus_groups": 68
+          },
+          "runs_found": 9,
+          "runs_same_group": 9,
+          "robust": true
+        },
+        {
+          "topic": 15,
+          "label": "Doctors & pituitary",
+          "keywords": [
+            "doctor",
+            "doctors",
+            "pituitary",
+            "just"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.019542619542619544,
+            "focus_groups": 0.01288981288981289
+          },
+          "counts": {
+            "kallmann_syndrome": 47,
+            "focus_groups": 31
+          },
+          "runs_found": 2,
+          "runs_same_group": 2,
+          "robust": false
+        },
+        {
+          "topic": 22,
+          "label": "Endocrinologists",
+          "keywords": [
+            "endocrinologist",
+            "endocrinologists",
+            "endo",
+            "um"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.014137214137214138,
+            "focus_groups": 0.007484407484407485
+          },
+          "counts": {
+            "kallmann_syndrome": 34,
+            "focus_groups": 18
+          },
+          "runs_found": 1,
+          "runs_same_group": 1,
+          "robust": false
+        },
+        {
+          "topic": 19,
+          "label": "Age at diagnosis",
+          "keywords": [
+            "diagnosed",
+            "23",
+            "early",
+            "16"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.016216216216216217,
+            "focus_groups": 0.00997920997920998
+          },
+          "counts": {
+            "kallmann_syndrome": 39,
+            "focus_groups": 24
+          },
+          "runs_found": 8,
+          "runs_same_group": 8,
+          "robust": true
+        },
+        {
+          "topic": 18,
+          "label": "Thanks & sharing",
+          "keywords": [
+            "thank",
+            "sharing",
+            "story",
+            "share"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.014553014553014554,
+            "focus_groups": 0.013721413721413722
+          },
+          "counts": {
+            "kallmann_syndrome": 35,
+            "focus_groups": 33
+          },
+          "runs_found": 9,
+          "runs_same_group": 9,
+          "robust": true
+        }
+      ]
+    }
+  ]
+}
