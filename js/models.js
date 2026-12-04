@@ -244,7 +244,9 @@ const updatePredictionsChart = () => {
 
   const correct = items.filter(item => item.predicted[modelIndex] === item.actual).length;
   const lines = [
-    `${displayName(community)}, ${formatRange(from, to)}, ${pluralize(items.length, noun)}, each predicted by the model trained on the other four folds`,
+    // A few-shot model (Qwen) isn't trained: its prompt's examples come from the other folds
+    `${displayName(community)}, ${formatRange(from, to)}, ${pluralize(items.length, noun)}, each predicted ` +
+      (/few-shot/i.test(model.name) ? 'with few-shot examples drawn from the other four folds' : 'by the model trained on the other four folds'),
     items.length === 0 ? `No ${noun}s in this range` :
       `${model.name}: ${correct} of ${items.length} correct (${Math.round((100 * correct) / items.length)}%)`
   ];
