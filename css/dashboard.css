@@ -41,7 +41,10 @@
 }
 /* Dashboard: the legend stays to the right of its doughnut while it has 15rem (long category names
    wrap), grows up to its natural width, and drops below the doughnut only when narrower than that */
+/* Each doughnut sits right under its heading (so the two doughnuts line up across the row) and
+   its legend is centered beside it */
 [data-mode-content] > .breakdown-legend {
+  align-self: center;
   flex: 1 1 15rem;
   min-width: 0;
   max-width: max-content;
