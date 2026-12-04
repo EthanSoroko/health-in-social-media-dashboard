@@ -96,6 +96,24 @@
       }
     },
     {
+      "name": "DistilBERT (max 512)",
+      "source": "predictions",
+      "file": "xxy_bert_cv_predictions_512.csv",
+      "n": 1106,
+      "folds": 5,
+      "test_set": "20bc37708d9f",
+      "accuracy": 0.779381,
+      "macro_f1": 0.578149,
+      "macro_precision": 0.58172,
+      "macro_recall": 0.576957,
+      "std": {
+        "accuracy": 0.032565,
+        "macro_f1": 0.022402,
+        "macro_precision": 0.025713,
+        "macro_recall": 0.019049
+      }
+    },
+    {
       "name": "Qwen3-4B few-shot",
       "source": "predictions",
       "file": "xxy_qwen_few_shot_cv_predictions.csv",

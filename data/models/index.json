@@ -45,6 +45,7 @@
         "TF-IDF + LR",
         "TF-IDF + SVM",
         "DistilBERT (max 256)",
+        "DistilBERT (max 512)",
         "Qwen3-4B few-shot"
       ]
     }
