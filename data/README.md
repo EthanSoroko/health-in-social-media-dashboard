@@ -15,6 +15,7 @@ data/
       summary.json                 counts and dates for the About page (written by scripts/build_labeled_data.py)
       test_predictions.csv         source for predictions.json (not read by the page)
     XXY/                           same files (no predictions yet)
+  topics/                          BERTopic results copied from the team's analysis repo (not read by the page yet)
   labeled/                         labeled CSV exports, source for posts.json and comments.json (not read by the page)
 ```
 
