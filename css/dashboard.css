@@ -275,3 +275,12 @@ body .chartjs-tooltip {
     padding-left: 1rem;
   }
 }
+
+/* Models: the model list includes long "— predictions not added yet" entries; keep the select
+   within the card on narrow screens */
+#predictions [role="toolbar"],
+#predictions-controls,
+#predictions-chart-model {
+  min-width: 0;
+  max-width: 100%;
+}

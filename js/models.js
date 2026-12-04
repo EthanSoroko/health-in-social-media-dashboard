@@ -44,6 +44,18 @@ const entryFor = (community, task) => state.index.results.find(entry => entry.co
 const displayName = name => state.subreddits.find(subreddit => subreddit.name === name)?.display_name ?? name;
 const taskInfo = () => state.index.tasks[state.task];
 
+// The Model Performance table's models for a task, in table order: the build script's order
+// (index.json model_order), then any others
+const tableModelNames = task => {
+  const order = state.index.model_order;
+  const rank = name => (order.includes(name) ? order.indexOf(name) : order.length);
+  return unique(state.subreddits
+    .map(subreddit => state.results.get(keyOf(subreddit.name, task)))
+    .filter(Boolean)
+    .flatMap(results => results.models.map(model => model.name)))
+    .sort((a, b) => rank(a) - rank(b));
+};
+
 // ---------------------------------------------------------------------------
 // Model Performance: one column group per community, one column per metric. A column with no
 // value for any model is left out (it appears once the data has one); the best value is bold.
@@ -63,9 +75,7 @@ const renderModelPerformance = () => {
   }
 
   // Rows in the order the build script gives, then any others
-  const order = state.index.model_order;
-  const names = unique(communities.flatMap(results => results.models.map(model => model.name)))
-    .sort((a, b) => (order.includes(a) ? order.indexOf(a) : order.length) - (order.includes(b) ? order.indexOf(b) : order.length));
+  const names = tableModelNames(state.task);
   const valueOf = (name, {results, metric}) => results.models.find(model => model.name === name)?.[metric.id] ?? null;
   const columns = communities.flatMap(results => METRICS.map(metric => ({results, metric})))
     .filter(column => names.some(name => valueOf(name, column) !== null));
@@ -250,10 +260,20 @@ const updatePredictionsSection = async () => {
     return; // the selection changed while loading
   }
   showPredictions(true);
-  const previous = predictionsModelSelect.selectedOptions[0]?.textContent;
-  predictionsModelSelect.replaceChildren(...predictions.models.map((model, index) => new Option(model.name, String(index))));
-  const keep = predictions.models.findIndex(model => model.name === previous);
-  predictionsModelSelect.value = String(Math.max(keep, 0));
+  // Every model in the table, in its order (then any model only in the predictions). A model
+  // without predictions for this community is listed but disabled until build_models.py adds them.
+  const previous = predictionsModelSelect.selectedOptions[0]?.dataset.name;
+  const names = unique([...tableModelNames(task), ...predictions.models.map(model => model.name)]);
+  predictionsModelSelect.replaceChildren(...names.map(name => {
+    const index = predictions.models.findIndex(model => model.name === name);
+    const option = new Option(index >= 0 ? name : `${name} — predictions not added yet`, index >= 0 ? String(index) : '');
+    option.dataset.name = name;
+    option.disabled = index < 0;
+    return option;
+  }));
+  const keep = [...predictionsModelSelect.options].find(option => !option.disabled && option.dataset.name === previous) ??
+    [...predictionsModelSelect.options].find(option => !option.disabled);
+  predictionsModelSelect.value = keep.value;
   current = {community, task, predictions};
 
   const dates = predictions.items.filter(item => item.time !== null).map(item => item.time);
