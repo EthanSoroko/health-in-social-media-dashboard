@@ -778,16 +778,22 @@
           <div class="card mb-4" id="model-performance">
             <div class="card-body">
               <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
-                <div>
+                <!-- Wraps the subtitle beside the controls, so they stay on the right -->
+                <div class="heading-beside-controls">
                   <h4 class="card-title mb-0">Model Performance</h4>
                   <div class="small text-body-secondary" id="model-performance-subtitle"></div>
                 </div>
-                <!-- Shown only when there are comment results -->
-                <div class="btn-group d-none" role="group" aria-label="Show post or comment models" id="task-toggle">
-                  <input class="btn-check" type="radio" name="model-task" id="task-posts" value="posts" autocomplete="off" checked>
-                  <label class="btn btn-outline-primary" for="task-posts">Posts</label>
-                  <input class="btn-check" type="radio" name="model-task" id="task-comments" value="comments" autocomplete="off">
-                  <label class="btn btn-outline-primary" for="task-comments">Comments</label>
+                <div class="d-flex flex-wrap align-items-center gap-2" role="toolbar" aria-label="Model performance controls">
+                  <!-- One community's metrics at a time, so the table fits at laptop width -->
+                  <label class="visually-hidden" for="model-performance-community">Community</label>
+                  <select class="form-select" id="model-performance-community" style="width: auto"></select>
+                  <!-- Shown only when there are comment results -->
+                  <div class="btn-group d-none" role="group" aria-label="Show post or comment models" id="task-toggle">
+                    <input class="btn-check" type="radio" name="model-task" id="task-posts" value="posts" autocomplete="off" checked>
+                    <label class="btn btn-outline-primary" for="task-posts">Posts</label>
+                    <input class="btn-check" type="radio" name="model-task" id="task-comments" value="comments" autocomplete="off">
+                    <label class="btn btn-outline-primary" for="task-comments">Comments</label>
+                  </div>
                 </div>
               </div>
               <div id="model-performance-content">
