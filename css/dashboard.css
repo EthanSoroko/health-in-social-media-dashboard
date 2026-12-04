@@ -247,3 +247,31 @@ body .chartjs-tooltip {
   min-width: 4.5rem;
   border: 1px solid var(--cui-body-bg);
 }
+
+/* Compare: Data Coverage. The three number columns (Posts, Comments, Labeled comments) share one
+   width that fits the widest of them, the "Labeled comments" header; Community and Date range get
+   the rest, with space before Date range */
+.coverage-table :is(th, td):nth-child(n+2):nth-child(-n+4) {
+  width: 10rem;
+  white-space: nowrap;
+}
+.coverage-table :is(th, td):nth-child(5) {
+  padding-left: 2rem;
+}
+/* Phones: "Labeled comments" wraps onto two lines, so the number columns can be narrower */
+@media (max-width: 575.98px) {
+  .coverage-table :is(th, td):nth-child(n+2):nth-child(-n+4) {
+    width: 6rem;
+    min-width: 6rem;
+    white-space: normal;
+  }
+  /* The table scrolls sideways here: keep each community name on one line and the date range
+     on at most two */
+  .coverage-table :is(th, td):nth-child(1) {
+    white-space: nowrap;
+  }
+  .coverage-table :is(th, td):nth-child(5) {
+    min-width: 8rem;
+    padding-left: 1rem;
+  }
+}
