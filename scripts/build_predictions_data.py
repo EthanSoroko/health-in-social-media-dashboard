@@ -25,7 +25,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SUBREDDITS_DIR = ROOT / "data" / "subreddits"
 
 # Nicer names for the dropdown; any other model falls back to a title-cased column name.
-MODEL_NAMES = {"logistic_regression": "Logistic Regression", "linear_svm": "Linear SVM"}
+# Same names as the Model Performance table (data/model_results.json)
+MODEL_NAMES = {"logistic_regression": "TF-IDF + LR", "linear_svm": "TF-IDF + SVM"}
 
 
 def normalize(text):

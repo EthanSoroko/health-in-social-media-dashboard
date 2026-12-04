@@ -17,14 +17,19 @@
 
 // ---------------------------------------------------------------------------
 // Model Performance: one column group per community in data/subreddits.json, one column per
-// metric. Missing values show as "—"; the best value in each column is bold.
+// metric. A column with no value for any model is left out (it appears once model_results.json
+// has a value for it); other missing values show as "—". The best value in each column is bold.
 // ---------------------------------------------------------------------------
 const MISSING = '—';
 
 const renderModelPerformance = (results, subreddits) => {
   const {metrics, models} = results;
-  const columns = subreddits.flatMap(subreddit => metrics.map(metric => ({subreddit, metric})));
   const valueOf = (model, {subreddit, metric}) => model.results?.[subreddit.name]?.[metric.id] ?? null;
+  const columns = subreddits.flatMap(subreddit => metrics.map(metric => ({subreddit, metric})))
+    .filter(column => models.some(model => valueOf(model, column) !== null));
+  const groups = subreddits
+    .map(subreddit => ({subreddit, span: columns.filter(column => column.subreddit === subreddit).length}))
+    .filter(group => group.span > 0);
   const best = columns.map(column => {
     const values = models.map(model => valueOf(model, column)).filter(value => value !== null);
     return values.length > 0 ? Math.max(...values) : null;
@@ -34,10 +39,10 @@ const renderModelPerformance = (results, subreddits) => {
   modelHeader.scope = 'col';
   modelHeader.rowSpan = 2;
   const groupRow = createElement('tr');
-  groupRow.append(modelHeader, ...subreddits.map(subreddit => {
+  groupRow.append(modelHeader, ...groups.map(({subreddit, span}) => {
     const th = createElement('th', 'text-center', subreddit.display_name);
     th.scope = 'colgroup';
-    th.colSpan = metrics.length;
+    th.colSpan = span;
     return th;
   }));
   const metricRow = createElement('tr');
@@ -62,11 +67,13 @@ const renderModelPerformance = (results, subreddits) => {
     return row;
   });
 
+  const hasMissing = models.some(model => columns.some(column => valueOf(model, column) === null));
   const table = document.getElementById('model-performance-table');
   table.tHead.replaceChildren(groupRow, metricRow);
   table.tBodies[0].replaceChildren(...rows);
   document.getElementById('model-performance-subtitle').textContent =
-    `${results.task} classification, scores on each community's test set. Best value in each column in bold; ${MISSING} means not available yet.`;
+    `${results.task} classification, scores on each community's test set. Best value in each column in bold` +
+    (hasMissing ? `; ${MISSING} means not available yet.` : '.');
 };
 
 // ---------------------------------------------------------------------------
@@ -166,7 +173,8 @@ const updatePredictionsChart = () => {
     `${model.name}: ${correct} of ${posts.length} correct (${Math.round((100 * correct) / posts.length)}%)`;
   predictionsSubtitle.replaceChildren(
     createElement('div', '', `${current.display_name}, ${formatRange(from, to)}, ${pluralize(posts.length, 'test post')}`),
-    createElement('div', '', accuracy)
+    createElement('div', '', accuracy),
+    createElement('div', '', `From an earlier test split (${pluralize(predictions.posts.length, 'post')}) than the table above, so its accuracy differs.`)
   );
 };
 

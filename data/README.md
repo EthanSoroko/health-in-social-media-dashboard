@@ -92,7 +92,7 @@ Without it, the "Actual vs. Predicted" section says there are no predictions for
 
 ```json
 {
-  "models": [{"id": "logistic_regression", "name": "Logistic Regression"}, {"id": "linear_svm", "name": "Linear SVM"}],
+  "models": [{"id": "logistic_regression", "name": "TF-IDF + LR"}, {"id": "linear_svm", "name": "TF-IDF + SVM"}],
   "categories": ["Sharing Info", "Seeking Info", "Asking for Opinions", "Research"],
   "posts": [
     ["2016-02-07", "Sharing Info", "Sharing Info", "Sharing Info"]
@@ -109,8 +109,9 @@ Without it, the "Actual vs. Predicted" section says there are no predictions for
 ## model_results.json
 
 Scores for the Model Performance table on the Models page. The table has one column group per
-community in `subreddits.json` and one column per metric; a score that isn't in the file shows
-as "—", and the best score in each column is bold. Edit the file by hand when new results come in.
+community in `subreddits.json` and one column per metric. A column with no score for any model
+is hidden, and appears as soon as one model has a score for it; other missing scores show as "—".
+The best score in each column is bold. Edit the file by hand when new results come in.
 
 ```json
 {

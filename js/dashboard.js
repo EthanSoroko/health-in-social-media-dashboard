@@ -284,7 +284,8 @@ document.documentElement.addEventListener('ColorSchemeChange', () => {
 // ---------------------------------------------------------------------------
 
 // Builds one doughnut with its legend table; returns update(order, colors, counts, itemCount, word, {sample}) → total counted.
-// sample: the counts cover only the labeled sample, so the center says "labeled comments (sample)".
+// sample: the counts cover only the labeled sample, so the center says "labeled comments" (the
+// section subtitle says it's a sample).
 const createBreakdown = prefix => {
   const legend = document.getElementById(`${prefix}-legend`);
   const center = document.getElementById(`${prefix}-center`);
@@ -325,11 +326,10 @@ const createBreakdown = prefix => {
     chart.data.datasets[0].data = rows.map(row => row.count);
     chart.update();
 
-    const noun = `${sample ? 'labeled ' : ''}${itemCount === 1 ? word : `${word}s`}`;
-    center.replaceChildren(createElement('strong', '', itemCount.toLocaleString('en-US')), createElement('span', '', noun));
-    if (sample) {
-      center.append(createElement('span', '', '(sample)'));
-    }
+    // "850" / "labeled" / "comments" on separate lines, so the words fit inside the hole
+    const noun = itemCount === 1 ? word : `${word}s`;
+    center.replaceChildren(createElement('strong', '', itemCount.toLocaleString('en-US')),
+      ...(sample ? [createElement('span', '', 'labeled')] : []), createElement('span', '', noun));
 
     const legendRows = rows.filter(row => row.count > 0).map(row => {
       const tr = createElement('tr');

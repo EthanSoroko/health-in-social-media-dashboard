@@ -783,7 +783,7 @@
                   <div class="small text-body-secondary" id="compare-subtitle"></div>
                 </div>
                 <div class="d-flex flex-wrap align-items-center gap-2" role="toolbar" aria-label="Comparison controls" data-compare-content>
-                  <div class="d-flex align-items-center gap-2">
+                  <div class="d-flex flex-wrap align-items-center gap-2">
                     <label class="visually-hidden" for="compare-from">From</label>
                     <input class="form-control" id="compare-from" type="date" style="width: auto">
                     <span class="text-body-secondary">to</span>
@@ -805,12 +805,12 @@
                 <div class="col-lg-6">
                   <h6 class="text-body-secondary">Post Type</h6>
                   <div class="d-flex flex-wrap gap-4 mb-3" id="compare-what-donuts"></div>
-                  <table class="table table-sm breakdown-legend mb-0" id="compare-what-legend"></table>
+                  <table class="table table-sm breakdown-legend compare-legend mb-0" id="compare-what-legend"></table>
                 </div>
                 <div class="col-lg-6">
                   <h6 class="text-body-secondary">Poster Type</h6>
                   <div class="d-flex flex-wrap gap-4 mb-3" id="compare-who-donuts"></div>
-                  <table class="table table-sm breakdown-legend mb-0" id="compare-who-legend"></table>
+                  <table class="table table-sm breakdown-legend compare-legend mb-0" id="compare-who-legend"></table>
                 </div>
               </div>
             </div>
@@ -822,7 +822,7 @@
               <!-- Doughnuts side by side, legend to their right (it wraps below on narrow screens) -->
               <div class="d-flex flex-wrap align-items-center gap-4" id="compare-comment-what-content">
                 <div class="d-flex flex-wrap gap-4" id="compare-comment-what-donuts"></div>
-                <table class="table table-sm breakdown-legend mb-0" id="compare-comment-what-legend"></table>
+                <table class="table table-sm breakdown-legend compare-legend mb-0" id="compare-comment-what-legend"></table>
               </div>
               <p class="text-body-secondary mb-0 d-none" id="compare-comments-empty"></p>
             </div>
@@ -856,6 +856,7 @@
                 <h5 class="mb-0">Topics Across Communities</h5>
                 <div class="small text-body-secondary" id="compare-topics-subtitle"></div>
                 <div class="small text-body-secondary" id="compare-topics-equal"></div>
+                <div class="small text-body-secondary">Groups use a test adjusted for text length and post vs. comment, so a topic with a large visible gap can still be inconclusive.</div>
               </div>
               <div class="d-flex flex-wrap gap-3 mb-2" id="compare-topics-legend"></div>
               <div id="compare-topics-groups"></div>

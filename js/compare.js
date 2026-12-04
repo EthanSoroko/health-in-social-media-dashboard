@@ -114,8 +114,12 @@ const createCompareDonuts = (prefix, {size}) => {
     const head = createElement('thead');
     const headRow = createElement('tr');
     headRow.append(createElement('th', '', ''), ...counted.map(({community}) => {
-      const th = createElement('th', 'num fw-normal text-body-secondary', community.display_name);
+      const th = createElement('th', 'num fw-normal text-body-secondary');
       th.scope = 'col';
+      // Let long names break after "_" (r/kallmann_ / syndrome) on narrow screens
+      for (const [index, part] of community.display_name.split(/(?<=_)/).entries()) {
+        th.append(...(index > 0 ? [createElement('wbr')] : []), part);
+      }
       return th;
     }));
     head.append(headRow);

@@ -3,8 +3,8 @@
   "metrics": [
     {"id": "accuracy", "name": "Accuracy"},
     {"id": "macro_f1", "name": "Macro F1"},
-    {"id": "precision", "name": "Precision"},
-    {"id": "recall", "name": "Recall"}
+    {"id": "precision", "name": "Macro precision"},
+    {"id": "recall", "name": "Macro recall"}
   ],
   "models": [
     {"name": "Majority-class baseline", "results": {"kallmann_syndrome": {"accuracy": 0.426, "macro_f1": 0.149}}},

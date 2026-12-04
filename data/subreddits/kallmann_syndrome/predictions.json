@@ -1,5 +1,5 @@
 {
-  "models": [{"id": "logistic_regression", "name": "Logistic Regression"}, {"id": "linear_svm", "name": "Linear SVM"}],
+  "models": [{"id": "logistic_regression", "name": "TF-IDF + LR"}, {"id": "linear_svm", "name": "TF-IDF + SVM"}],
   "categories": ["Sharing Info", "Seeking Info", "Asking for Opinions", "Research"],
   "posts": [
     ["2016-02-07", "Sharing Info", "Sharing Info", "Sharing Info"],

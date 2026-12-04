@@ -189,3 +189,27 @@ body .chartjs-tooltip {
 .model-performance-table td {
   font-variant-numeric: tabular-nums;
 }
+
+/* Phones: date ranges wrap (see the flex-wrap on each date range row) and Compare's legend
+   tables take the full width under their doughnuts, so category names don't wrap word by word */
+@media (max-width: 575.98px) {
+  .compare-legend {
+    width: 100%;
+    min-width: 0;
+  }
+  .compare-legend td,
+  .compare-legend th {
+    padding-right: 0.4rem;
+    padding-left: 0.4rem;
+  }
+  /* Percentage columns only as wide as their content; the category column gets the rest */
+  .compare-legend td {
+    width: 1%;
+    white-space: nowrap;
+  }
+  /* Color square hangs left of the name, so a long name wraps under its own text */
+  .compare-legend th[scope="row"] {
+    padding-left: calc(0.4rem + 1.1rem);
+    text-indent: -1.1rem;
+  }
+}
