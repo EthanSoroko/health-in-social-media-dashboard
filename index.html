@@ -835,6 +835,10 @@
                 <div>
                   <h4 class="card-title mb-0" data-comments-text="Comments per Month">Posts per Month</h4>
                   <div class="small text-body-secondary" id="main-chart-subtitle">r/kallmann_syndrome</div>
+                  <div class="small text-body-secondary" id="main-chart-pin" data-mode-content="main">
+                    <span id="main-chart-pin-text">Click a month in the chart to show only that month below.</span>
+                    <button class="btn btn-link btn-sm p-0 ms-1 align-baseline d-none" id="main-chart-unpin" type="button">Show all months</button>
+                  </div>
                 </div>
                 <div class="d-flex flex-wrap align-items-center gap-2" role="toolbar" aria-label="Chart controls" data-mode-content="main">
                   <div class="d-flex align-items-center gap-2">
@@ -882,7 +886,6 @@
                     </div>
                     <table class="table table-sm breakdown-legend mb-0" id="what-legend"></table>
                   </div>
-                  <div class="small text-body-secondary mt-2" id="what-note" data-mode-content="what"></div>
                 </div>
               </div>
             </div>
@@ -944,11 +947,102 @@
             </div>
           </div>
           <!-- /.card-->
+          <!-- Compare Communities: every ready community side by side, drawn in js/main.js -->
           <div class="card mb-4 dashboard-section" id="compare">
             <div class="card-body">
-              <h4 class="card-title mb-0">Compare Communities</h4>
-              <div class="small text-body-secondary mb-3">Share of each community's posts</div>
-              <div id="compare-content"></div>
+              <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div>
+                  <h4 class="card-title mb-0">Compare Communities</h4>
+                  <div class="small text-body-secondary" id="compare-subtitle"></div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2" role="toolbar" aria-label="Comparison controls" data-compare-content>
+                  <div class="d-flex align-items-center gap-2">
+                    <label class="visually-hidden" for="compare-from">From</label>
+                    <input class="form-control" id="compare-from" type="date" style="width: auto">
+                    <span class="text-body-secondary">to</span>
+                    <label class="visually-hidden" for="compare-to">To</label>
+                    <input class="form-control" id="compare-to" type="date" style="width: auto">
+                    <button class="btn btn-link px-1" id="compare-reset" type="button">Reset</button>
+                  </div>
+                </div>
+              </div>
+              <div class="invalid-feedback d-block text-end" id="compare-error" style="min-height: 1.25rem" data-compare-content></div>
+              <p class="text-body-secondary mt-3 mb-0 d-none" id="compare-empty">More communities will be added.</p>
+            </div>
+            <div class="card-body border-top" data-compare-content>
+              <div class="d-flex flex-wrap align-items-baseline gap-2 mb-3">
+                <h5 class="mb-0">Post Type and Poster Type</h5>
+                <span class="small text-body-secondary" id="compare-types-subtitle"></span>
+              </div>
+              <div class="row g-4">
+                <div class="col-lg-6">
+                  <h6 class="text-body-secondary">Post Type</h6>
+                  <div class="c-chart-wrapper" id="compare-what-wrapper">
+                    <canvas id="compare-what-chart" role="img" aria-label="Share of each community's posts by post type"></canvas>
+                  </div>
+                </div>
+                <div class="col-lg-6">
+                  <h6 class="text-body-secondary">Poster Type</h6>
+                  <div class="c-chart-wrapper" id="compare-who-wrapper">
+                    <canvas id="compare-who-chart" role="img" aria-label="Share of each community's posts by poster type"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card-body border-top" data-compare-content>
+              <div class="d-flex flex-wrap align-items-baseline gap-2 mb-3">
+                <h5 class="mb-0">Comment Type</h5>
+                <span class="small text-body-secondary" id="compare-comments-subtitle"></span>
+              </div>
+              <div class="c-chart-wrapper" id="compare-comment-what-wrapper">
+                <canvas id="compare-comment-what-chart" role="img" aria-label="Share of each community's labeled comments by comment type"></canvas>
+              </div>
+              <p class="text-body-secondary mb-0 d-none" id="compare-comments-empty"></p>
+            </div>
+            <div class="card-body border-top" data-compare-content>
+              <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+                <div>
+                  <h5 class="mb-0">Post Types over Time</h5>
+                  <div class="small text-body-secondary" id="compare-trend-subtitle"></div>
+                </div>
+                <div>
+                  <label class="visually-hidden" for="compare-trend-type">Post type</label>
+                  <select class="form-select" id="compare-trend-type" style="width: auto"></select>
+                </div>
+              </div>
+              <div class="c-chart-wrapper" style="height: 300px">
+                <canvas class="chart" id="compare-trend-chart" height="300" role="img" aria-label="Share of each community's posts with the chosen post type, per year"></canvas>
+              </div>
+            </div>
+            <div class="card-body border-top" data-compare-content>
+              <div class="mb-3">
+                <h5 class="mb-0">Activity over Time</h5>
+                <div class="small text-body-secondary" id="compare-activity-subtitle"></div>
+              </div>
+              <div class="c-chart-wrapper" style="height: 300px">
+                <canvas class="chart" id="compare-activity-chart" height="300" role="img" aria-label="Posts per month as a share of each community's posts"></canvas>
+              </div>
+            </div>
+            <div class="card-body border-top" data-compare-content>
+              <div class="d-flex flex-wrap align-items-baseline gap-2 mb-3">
+                <h5 class="mb-0">Data Coverage</h5>
+                <span class="small text-body-secondary" id="compare-table-subtitle"></span>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-sm mb-0" id="compare-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Community</th>
+                      <th scope="col" class="text-end">Posts</th>
+                      <th scope="col" class="text-end">Comments</th>
+                      <th scope="col" class="text-end">Labeled comments</th>
+                      <th scope="col">Date range</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="small text-body-secondary mt-2">Comments are the comments in the collected data, which can differ from the comment counts Reddit shows on posts.</div>
             </div>
           </div>
           <!-- /.card-->

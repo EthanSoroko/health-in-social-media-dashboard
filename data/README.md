@@ -10,9 +10,10 @@ data/
     kallmann_syndrome/
       posts.json                   required
       predictions.json             optional (the "Actual vs. Predicted" chart)
-      comments.json                optional (the Comments view and "View comments" links)
+      comments.json                optional (the Comments view, "View comments" links, Comment Type comparison)
       test_predictions.csv         source for predictions.json (not read by the page)
-    XXY/                           add the same files here
+    XXY/                           same files (no predictions yet)
+  labeled/                         labeled CSV exports, source for posts.json and comments.json (not read by the page)
 ```
 
 The page loads its data with `fetch`, so serve it (`python3 -m http.server`) instead of opening
@@ -38,7 +39,8 @@ The page loads its data with `fetch`, so serve it (`python3 -m http.server`) ins
    | `predictions`  | `true` if the folder has `predictions.json`; leave it out or `false` otherwise |
    | `comments`     | `true` if the folder has `comments.json`; leave it out or `false` otherwise |
 
-   The first ready community in the list is the one shown when the page opens.
+   The first ready community in the list is the one shown when the page opens. The list order
+   also sets each community's color in Compare Communities (the first five get distinct colors).
 4. Reload the page. The new community appears in the dropdown, and Compare Communities shows
    it side by side with the others. If a file is missing or broken, a red message under the
    page title says which one.
@@ -74,7 +76,7 @@ Each post:
 | `title`    | yes      | Post title (may be `""`)                                                                    |
 | `snippet`  | no       | Short excerpt shown under the title                                                         |
 | `score`    | no       | Reddit score (number)                                                                       |
-| `comments` | no       | Reddit comment count (number). If any post lacks it, the second stat card shows "Test posts" instead of "Comments". |
+| `comments` | no       | Reddit comment count (number). Used by the "Comments" stat card only when the community has no `comments.json` (it adds up the posts that have it); if no post has it either, that card shows "Test posts" instead. |
 | `url`      | no       | Reddit link. Only `https://www.reddit.com/...` links are made clickable.                    |
 
 ## predictions.json (optional)
@@ -106,6 +108,8 @@ each post that has comments here.
 
 ```json
 {
+  "who_order": ["Patient", "Researcher", "Advocate", "Family Member", "Doctor", "Unknown"],
+  "what_order": ["Giving Info / Advice", "Sharing Experiences", "Asking Follow-up Question(s)", "Emotional Support", "Acknowledgement", "Other"],
   "comments": [
     {"id": "czq1ab2", "post_id": "44k46b", "parent_id": null, "date": "2016-02-08", "body": "Thanks for setting this up.", "score": 3, "who": "Patient", "what": ["Sharing Info"]},
     {"id": "czq7cd4", "post_id": "44k46b", "parent_id": "czq1ab2", "date": "2016-02-09", "body": "Agreed!", "score": 1}
@@ -113,12 +117,16 @@ each post that has comments here.
 }
 ```
 
+`who_order` and `what_order` are optional and work like the ones in posts.json. Without them,
+comment categories that posts also use come first, in the posts' order. "Unknown" and "Other" are
+always shown in gray.
+
 One object per comment, in any order:
 
 | Field       | Required | Meaning                                                                                       |
 |-------------|----------|-----------------------------------------------------------------------------------------------|
 | `id`        | yes      | Reddit's comment id. Replies point to it.                                                     |
-| `post_id`   | yes      | The `id` of the post it belongs to in `posts.json`. Comments on posts that aren't there are skipped. |
+| `post_id`   | yes      | The `id` of the post it belongs to. Comments on posts that aren't in `posts.json` still count in totals and charts, but don't appear under a post. |
 | `parent_id` | no       | `id` of the comment this one replies to. `null` or left out for a direct reply to the post.  |
 | `date`      | yes      | `YYYY-MM-DD`                                                                                  |
 | `body`      | yes      | Comment text (plain text; long comments are shortened in the Comments list)                   |
@@ -131,10 +139,27 @@ What the Comments view shows:
 - **Stat cards, Comments per Month and the Comments list** work from `id`, `post_id` and `date` alone.
 - **Commenter Type** and **Patient commenters** need `who` on the comments, and **Comment Type** needs `what`.
   Without them, those parts say "Not available for comments yet."
+  When only some comments have them (a labeled sample), those parts count only that sample.
 - **Actual vs. Predicted** is for posts only and always says "Not available for comments yet."
 - A community without `comments.json` says "Not available for comments yet." in every section.
 
 ## Building the files with the scripts
+
+### From the labeled CSVs (posts.json and comments.json)
+
+Both communities' posts.json and comments.json are built from the CSVs in `data/labeled/`
+(`r_<name> Posts Labeled.csv` and `r_<name> Comments Labeled (850).csv`). The argument is the
+folder name:
+
+```bash
+python3 scripts/build_labeled_data.py XXY
+python3 scripts/build_labeled_data.py kallmann_syndrome --check   # compare with the files on disk, write nothing
+```
+
+Every post and comment is kept. Link posts without Reddit metadata get no `score` or `comments`
+field. The 850 labeled comments get `who` and `what`.
+
+### From the health-social-media-viz page
 
 For r/kallmann_syndrome both files were generated from the health-social-media-viz project's
 `index.html`. If the new community's data comes from the same kind of page, the scripts can
@@ -146,5 +171,4 @@ python3 scripts/build_posts_data.py /path/to/viz/index.html XXY
 python3 scripts/build_predictions_data.py /path/to/viz/index.html XXY
 ```
 
-There's no script for `comments.json` yet. Otherwise, write the JSON files in the formats above
-any way you like.
+Otherwise, write the JSON files in the formats above any way you like.

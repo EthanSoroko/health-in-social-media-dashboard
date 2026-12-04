@@ -17,12 +17,13 @@
   justify-content: center;
   pointer-events: none;
   line-height: 1.1;
+  text-align: center;
 }
 .breakdown-donut-center strong {
   font-size: 1.5rem;
 }
 .breakdown-donut-center span {
-  font-size: 0.8rem;
+  font-size: 1rem;
   color: var(--cui-secondary-color);
 }
 
@@ -87,7 +88,9 @@
 #main-chart-from.is-invalid,
 #main-chart-to.is-invalid,
 #predictions-chart-from.is-invalid,
-#predictions-chart-to.is-invalid {
+#predictions-chart-to.is-invalid,
+#compare-from.is-invalid,
+#compare-to.is-invalid {
   padding-right: 0.75rem;
   background-image: none;
 }
@@ -115,4 +118,11 @@
 .sidebar-nav .nav-link.is-current .nav-icon-bullet {
   background: var(--bc-gold);
   border-color: var(--bc-gold);
+}
+
+/* Chart tooltips at body text size, like the axis labels (CoreUI's default is 0.875rem).
+   "body" outranks coreui-chartjs.css, which loads after this file. */
+body .chartjs-tooltip {
+  --cui-chartjs-tooltip-header-font-size: 1rem;
+  --cui-chartjs-tooltip-body-font-size: 1rem;
 }

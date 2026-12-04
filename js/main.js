@@ -28,6 +28,11 @@ Chart.defaults.plugins.tooltip.position = 'nearest';
 Chart.defaults.plugins.tooltip.external = coreui.ChartJS.customTooltips;
 Chart.defaults.defaultFontColor = coreui.Utils.getStyle('--cui-body-color');
 
+// Axis labels and legends use the page's body text size and font (Chart.js defaults to 12px)
+const bodyStyle = getComputedStyle(document.body);
+Chart.defaults.font.size = Number.parseFloat(bodyStyle.fontSize);
+Chart.defaults.font.family = bodyStyle.fontFamily;
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -80,14 +85,15 @@ const fetchJSON = async path => {
 };
 
 // Fixed color order, checked for color-vision deficiencies with the dataviz palette validator.
-// A category keeps its color whatever its rank; "Unknown" is always neutral gray.
+// A category keeps its color whatever its rank; "Unknown" and "Other" are always neutral gray.
 const CATEGORY_COLORS = ['#9b2018', '#c79e41', '#3862a7', '#5cc6b9', '#59894f'];
 const NEUTRAL_COLOR = '#aab3c5';
+const NEUTRAL_NAMES = new Set(['Unknown', 'Other']);
 const colorsFor = order => {
   const colors = new Map();
   let slot = 0;
   for (const name of order) {
-    colors.set(name, name === 'Unknown' ? NEUTRAL_COLOR : CATEGORY_COLORS[slot++] || NEUTRAL_COLOR);
+    colors.set(name, NEUTRAL_NAMES.has(name) ? NEUTRAL_COLOR : CATEGORY_COLORS[slot++] || NEUTRAL_COLOR);
   }
   return colors;
 };
@@ -119,29 +125,30 @@ const loadSubreddit = async subreddit => {
   const whatOrder = postsFile.what_order ?? unique(posts.flatMap(post => post.what));
   const postsById = new Map(posts.filter(post => post.id).map(post => [post.id, post]));
 
-  // Comments (optional): only those whose post is in posts.json are used
+  // Comments (optional). Comments on posts that aren't in posts.json still count in totals and
+  // charts (post is null), but only those on known posts appear in threads under a post.
   let comments = null;
   if (commentsFile) {
     comments = (commentsFile.comments ?? [])
-      .filter(comment => postsById.has(comment.post_id))
       .map(comment => ({
         ...comment,
-        post: postsById.get(comment.post_id),
+        post: postsById.get(comment.post_id) ?? null,
         what: [].concat(comment.what ?? []),
         time: parseISODate(comment.date)
       }))
       .sort((a, b) => a.time - b.time);
   }
   const commentsByPost = new Map();
-  for (const comment of comments ?? []) {
+  for (const comment of (comments ?? []).filter(comment => comment.post)) {
     if (!commentsByPost.has(comment.post_id)) {
       commentsByPost.set(comment.post_id, []);
     }
     commentsByPost.get(comment.post_id).push(comment);
   }
-  // Comment labels are optional; orders start with the posts' so a category keeps its color
-  const commentWhoOrder = unique([...whoOrder, ...(comments ?? []).map(comment => comment.who).filter(Boolean)]);
-  const commentWhatOrder = unique([...whatOrder, ...(comments ?? []).flatMap(comment => comment.what)]);
+  // Comment labels are optional. Without an order in comments.json, the posts' order comes first
+  // so a category used by both keeps its color.
+  const commentWhoOrder = unique([...(commentsFile?.who_order ?? whoOrder), ...(comments ?? []).map(comment => comment.who).filter(Boolean)]);
+  const commentWhatOrder = unique([...(commentsFile?.what_order ?? whatOrder), ...(comments ?? []).flatMap(comment => comment.what)]);
 
   return {
     ...subreddit,
@@ -304,11 +311,10 @@ const busiestOf = ({years, counts}) => {
 };
 const postsPerYear = community => countPerYear(community.posts, community.range);
 
-// Every post has a numeric comment count, so the total is meaningful
-const hasCommentData = community => community.posts.every(post => Number.isFinite(post.comments));
-const totalComments = community => community.posts.reduce((sum, post) => sum + post.comments, 0);
+// Reddit's comment counts come with the posts; link posts without metadata have none and add 0
+const hasCommentData = community => community.posts.some(post => Number.isFinite(post.comments));
+const totalComments = community => community.posts.reduce((sum, post) => sum + (Number.isFinite(post.comments) ? post.comments : 0), 0);
 const patientShare = list => list.filter(item => item.who === 'Patient').length / list.length;
-const busiestYear = community => busiestOf(postsPerYear(community));
 
 // Sparklines follow the CoreUI template's widget cards: line, line, area, bar.
 // Line color follows the card's text color (white on maroon, dark on gold).
@@ -393,7 +399,7 @@ const updateStatCards = () => {
       updateSparklines({years: [], counts: []}, 'Comments');
       setStat('stat-first', 'n/a', 'Comments');
       setStat('stat-second', 'n/a', 'Comments per post');
-      setStat('stat-patient-share', 'n/a', 'Patient commenters');
+      setStat('stat-patient-share', 'n/a', 'Patient commenters (labeled sample)');
       setStat('stat-busiest-year', 'n/a', 'Busiest year');
       return;
     }
@@ -402,7 +408,7 @@ const updateStatCards = () => {
     updateSparklines(perYear, 'Comments');
     setStat('stat-first', comments.length.toLocaleString('en-US'), 'Comments');
     setStat('stat-second', (comments.length / community.posts.length).toFixed(1), 'Comments per post');
-    setStat('stat-patient-share', community.commentsHaveWho ? formatPercent(patientShare(comments)) : 'n/a', 'Patient commenters');
+    setStat('stat-patient-share', community.commentsHaveWho ? formatPercent(patientShare(comments.filter(comment => comment.who))) : 'n/a', 'Patient commenters (labeled sample)');
     setStat('stat-busiest-year', String(busiest.year), `Busiest year, ${pluralize(busiest.count, 'comment')}`);
     return;
   }
@@ -412,8 +418,11 @@ const updateStatCards = () => {
   updateSparklines(perYear, 'Posts');
   setStat('stat-first', community.posts.length.toLocaleString('en-US'), 'Posts');
 
-  // Comment counts come with each post; fall back to the test set size if they're missing
-  if (hasCommentData(community)) {
+  // Collected comments (comments.json), the same count the Comments view shows. Without that file,
+  // Reddit's comment counts on the posts; without those either, the test set size.
+  if (community.comments) {
+    setStat('stat-second', community.comments.length.toLocaleString('en-US'), 'Comments');
+  } else if (hasCommentData(community)) {
     setStat('stat-second', totalComments(community).toLocaleString('en-US'), 'Comments');
   } else {
     setStat('stat-second', community.predictions ? community.predictions.posts.length.toLocaleString('en-US') : 'n/a', 'Test posts');
@@ -504,6 +513,16 @@ const mainChart = new Chart(document.getElementById('main-chart'), {
         hoverRadius: 4,
         hoverBorderWidth: 3
       }
+    },
+    // Clicking anywhere above a month pins it (see pinMonth); the nearest month along the x-axis counts
+    onClick: (event, elements, chart) => {
+      const [nearest] = chart.getElementsAtEventForMode(event, 'index', {intersect: false}, false);
+      if (nearest) {
+        pinMonth(nearest.index);
+      }
+    },
+    onHover: (event, elements, chart) => {
+      chart.canvas.style.cursor = chart.getElementsAtEventForMode(event, 'index', {intersect: false}, false).length > 0 ? 'pointer' : '';
     }
   }
 });
@@ -526,7 +545,8 @@ const swatch = color => {
   return element;
 };
 
-// Builds one doughnut with its legend table; returns update(order, colors, counts, itemCount, word) → total counted
+// Builds one doughnut with its legend table; returns update(order, colors, counts, itemCount, word, {sample}) → total counted.
+// sample: the counts cover only the labeled sample, so the center says "labeled comments (sample)".
 const createBreakdown = prefix => {
   const legend = document.getElementById(`${prefix}-legend`);
   const center = document.getElementById(`${prefix}-center`);
@@ -561,7 +581,7 @@ const createBreakdown = prefix => {
     }
   });
 
-  return (order, colors, counts, itemCount, word) => {
+  return (order, colors, counts, itemCount, word, {sample = false} = {}) => {
     const rows = order.map(name => ({name, count: counts.get(name) || 0}));
     const total = rows.reduce((sum, row) => sum + row.count, 0);
     chart.data.labels = order;
@@ -569,7 +589,11 @@ const createBreakdown = prefix => {
     chart.data.datasets[0].data = rows.map(row => row.count);
     chart.update();
 
-    center.replaceChildren(createElement('strong', '', itemCount.toLocaleString('en-US')), createElement('span', '', itemCount === 1 ? word : `${word}s`));
+    const noun = `${sample ? 'labeled ' : ''}${itemCount === 1 ? word : `${word}s`}`;
+    center.replaceChildren(createElement('strong', '', itemCount.toLocaleString('en-US')), createElement('span', '', noun));
+    if (sample) {
+      center.append(createElement('span', '', '(sample)'));
+    }
 
     const legendRows = rows.filter(row => row.count > 0).map(row => {
       const tr = createElement('tr');
@@ -580,7 +604,7 @@ const createBreakdown = prefix => {
     });
     if (legendRows.length === 0) {
       const tr = createElement('tr');
-      tr.append(createElement('td', 'text-body-secondary', `No ${word}s in this range.`));
+      tr.append(createElement('td', 'text-body-secondary', `No ${sample ? 'labeled ' : ''}${word}s in this range.`));
       legendRows.push(tr);
     }
     const tbody = createElement('tbody');
@@ -593,7 +617,6 @@ const createBreakdown = prefix => {
 const updateWhoBreakdown = createBreakdown('who');
 const updateWhatBreakdown = createBreakdown('what');
 const breakdownSubtitle = document.getElementById('breakdown-subtitle');
-const whatNote = document.getElementById('what-note');
 
 // Poster/post type doughnuts for the posts or comments in range. Comments only get a doughnut
 // when they carry that label ("who" / "what"); otherwise it says it's not available.
@@ -604,6 +627,9 @@ const updateBreakdowns = (list, from, to) => {
   setAvailable('who', hasWho);
   setAvailable('what', hasWhat);
 
+  // Only a sample of comments is labeled, so comment doughnuts count that sample
+  const whoList = isComments() ? list.filter(item => item.who) : list;
+  const whatList = isComments() ? list.filter(item => item.what.length > 0) : list;
   const whoCounts = new Map();
   const whatCounts = new Map();
   for (const item of list) {
@@ -615,24 +641,21 @@ const updateBreakdowns = (list, from, to) => {
     }
   }
   if (hasWho) {
-    updateWhoBreakdown(...(isComments() ? [current.commentWhoOrder, current.commentWhoColors] : [current.whoOrder, current.whoColors]), whoCounts, list.length, word);
+    updateWhoBreakdown(...(isComments() ? [current.commentWhoOrder, current.commentWhoColors] : [current.whoOrder, current.whoColors]), whoCounts, whoList.length, word, {sample: isComments()});
   }
-  whatNote.textContent = '';
   if (hasWhat) {
-    const labelTotal = updateWhatBreakdown(...(isComments() ? [current.commentWhatOrder, current.commentWhatColors] : [current.whatOrder, current.whatColors]), whatCounts, list.length, word);
-    // A few posts have more than one post type, so that doughnut counts labels rather than posts
-    const multiLabel = list.filter(item => item.what.length > 1).length;
-    if (labelTotal > list.length) {
-      whatNote.textContent = `Counts labels, not ${word}s: ${pluralize(multiLabel, word)} ${multiLabel === 1 ? 'has' : 'have'} more than one ${word} type.`;
-    }
+    updateWhatBreakdown(...(isComments() ? [current.commentWhatOrder, current.commentWhatColors] : [current.whatOrder, current.whatColors]), whatCounts, whatList.length, word, {sample: isComments()});
   }
-  breakdownSubtitle.textContent = `${formatRange(from, to)}, ${pluralize(list.length, word)}`;
+  const labeled = list.filter(item => item.who || item.what.length > 0).length;
+  breakdownSubtitle.textContent = isComments() ?
+    `${formatRange(from, to)}, ${pluralize(labeled, 'labeled comment')} (sample) of ${pluralize(list.length, word)}` :
+    `${formatRange(from, to)}, ${pluralize(list.length, word)}`;
 };
 
 // ---------------------------------------------------------------------------
-// List of posts or comments: 10 per page, filterable (follows the line chart's date range)
+// List of posts or comments: 5 per page, filterable (follows the line chart's date range)
 // ---------------------------------------------------------------------------
-const POSTS_PER_PAGE = 10;
+const POSTS_PER_PAGE = 5;
 const COMMENT_PREVIEW_LENGTH = 400;
 const postsList = document.getElementById('posts-list');
 const postsSummary = document.getElementById('posts-summary');
@@ -763,7 +786,11 @@ const commentItem = comment => {
   item.append(itemMeta(comment), createElement('p', 'mb-1', shorten(comment.body ?? '')));
   const footer = createElement('div', 'small text-body-secondary');
   const score = scoreText(comment.score);
-  footer.append(score ? `${score}, on ` : 'On ', linkIfReddit(createElement('a', '', comment.post.title || '(untitled post)'), comment.post.url));
+  if (comment.post) {
+    footer.append(score ? `${score}, on ` : 'On ', linkIfReddit(createElement('a', '', comment.post.title || '(untitled post)'), comment.post.url));
+  } else {
+    footer.append(score ? `${score}, on a post that isn't in this data` : 'On a post that isn\'t in this data');
+  }
   item.append(footer);
   return item;
 };
@@ -857,6 +884,53 @@ const updatePostsList = (list, from, to) => {
 };
 
 const mainChartSubtitle = document.getElementById('main-chart-subtitle');
+const pinText = document.getElementById('main-chart-pin-text');
+const unpinButton = document.getElementById('main-chart-unpin');
+const PIN_HINT = 'Click a month in the chart to show only that month below.';
+const DAY = 24 * 60 * 60 * 1000;
+
+// The chart's date range, its months (UTC month starts, one per point) and the pinned month, if any.
+// A pinned month narrows the doughnuts and the list to that month; the chart keeps the whole range.
+const mainState = {from: null, to: null, months: [], pinned: null};
+
+// Doughnuts and list for the chosen range, or for the pinned month within it
+const updateBelowChart = () => {
+  const {from, to, months, pinned} = mainState;
+  const start = pinned === null ? from : Math.max(from, pinned);
+  const end = pinned === null ? to : Math.min(to, nextMonth(pinned) - DAY);
+  const list = items().filter(item => item.time >= start && item.time <= end);
+  updateBreakdowns(list, start, end);
+  updatePostsList(list, start, end);
+
+  // Mark the pinned month with a maroon point; otherwise points only show for very short ranges
+  const dataset = mainChart.data.datasets[0];
+  const pinnedIndex = months.indexOf(pinned);
+  const baseRadius = months.length < 3 ? 4 : 0;
+  dataset.pointRadius = months.map((month, index) => (index === pinnedIndex ? 6 : baseRadius));
+  dataset.pointBackgroundColor = months.map((month, index) => (index === pinnedIndex ? coreui.Utils.getStyle('--cui-primary') : coreui.Utils.getStyle('--cui-info')));
+  dataset.pointBorderColor = dataset.pointBackgroundColor;
+  mainChart.update();
+
+  pinText.textContent = pinned === null ? PIN_HINT : `Showing ${formatDate(pinned, MONTH_YEAR)} only.`;
+  unpinButton.classList.toggle('d-none', pinned === null);
+};
+
+// Clicking the pinned month again unpins it
+function pinMonth(index) {
+  const month = mainState.months[index];
+  mainState.pinned = mainState.pinned === month ? null : month;
+  updateBelowChart();
+}
+
+const unpinMonth = () => {
+  mainState.pinned = null;
+};
+
+unpinButton.addEventListener('click', () => {
+  unpinMonth();
+  updateBelowChart();
+});
+
 const mainRange = createDateRange('main-chart', (from, to) => {
   const list = items();
   const word = itemWord();
@@ -865,14 +939,19 @@ const mainRange = createDateRange('main-chart', (from, to) => {
   mainChart.data.labels = labels;
   mainChart.data.datasets[0].label = isComments() ? 'Comments' : 'Posts';
   mainChart.data.datasets[0].data = counts;
-  // With only a month or two there's no line to speak of, so show the points
-  mainChart.data.datasets[0].pointRadius = counts.length < 3 ? 4 : 0;
-  mainChart.update();
   mainChartSubtitle.textContent = `${current.display_name}, ${formatRange(from, to)}, ${pluralize(total, word)}`;
 
-  const inRange = list.filter(item => item.time >= from && item.time <= to);
-  updateBreakdowns(inRange, from, to);
-  updatePostsList(inRange, from, to);
+  mainState.from = from;
+  mainState.to = to;
+  mainState.months = [];
+  for (let month = monthStart(from); month <= to; month = nextMonth(month)) {
+    mainState.months.push(month);
+  }
+  // A pinned month stays pinned while it's still in the range (also across Posts | Comments)
+  if (!mainState.months.includes(mainState.pinned)) {
+    unpinMonth();
+  }
+  updateBelowChart();
 });
 
 // Comments view for a community without comment data: every section says so
@@ -920,7 +999,7 @@ const predictionsChart = new Chart(document.getElementById('predictions-chart'),
         align: 'end',
         labels: {
           color: coreui.Utils.getStyle('--cui-body-color'),
-          boxWidth: 12
+          boxWidth: 16
         }
       }
     },
@@ -1011,76 +1090,297 @@ const updatePredictionsSection = ({keepValues = false} = {}) => {
 };
 
 // ---------------------------------------------------------------------------
-// Compare Communities: the stat cards' numbers as percentages, one column per community
+// Compare Communities: every ready community side by side, as shares of its own posts or
+// comments (the communities differ a lot in size). Its date range filters every chart and the table.
 // ---------------------------------------------------------------------------
-const compareContent = document.getElementById('compare-content');
+const MIN_POSTS_PER_YEAR = 10; // fewer posts than this in a year: the trend line leaves a gap
+const compareState = {communities: [], colors: new Map(), from: null, to: null};
+const compareSubtitle = document.getElementById('compare-subtitle');
+const compareTrendSelect = document.getElementById('compare-trend-type');
 
-const renderCompare = communities => {
-  if (communities.length < 2) {
-    compareContent.replaceChildren(createElement('p', 'text-body-secondary mb-0', 'More communities will be added.'));
+const borderColor = () => coreui.Utils.getStyle('--cui-border-color-translucent');
+const bodyColor = () => coreui.Utils.getStyle('--cui-body-color');
+const listFormat = new Intl.ListFormat('en-US', {style: 'long', type: 'conjunction'});
+const inRange = (list, from, to) => list.filter(item => item.time >= from && item.time <= to);
+const percentTick = value => `${value}%`;
+const compareLegend = () => ({position: 'top', align: 'end', labels: {color: bodyColor(), boxWidth: 16}});
+
+// Each community keeps one color in every comparison chart, by its place in data/subreddits.json
+const communityColors = communities => new Map(communities.map((community, index) =>
+  [community.name, CATEGORY_COLORS[index] || NEUTRAL_COLOR]));
+
+// "r/a: 696 posts and r/b: 1,106 posts"
+const perCommunity = (entries, word) =>
+  listFormat.format(entries.map(({community, count}) => `${community.display_name}: ${pluralize(count, word)}`));
+
+// Grouped horizontal bars: one group per category, one bar per community
+const createShareBars = id => new Chart(document.getElementById(id), {
+  type: 'bar',
+  data: {labels: [], datasets: []},
+  options: {
+    indexAxis: 'y',
+    maintainAspectRatio: false,
+    plugins: {
+      legend: compareLegend(),
+      tooltip: {
+        axis: 'y',
+        callbacks: {
+          label: context => {
+            const {label, counts, total, word} = context.dataset;
+            return `${label}: ${formatPercent(context.parsed.x / 100)} (${counts[context.dataIndex].toLocaleString('en-US')} of ${pluralize(total, word)})`;
+          }
+        }
+      }
+    },
+    scales: {
+      x: {
+        beginAtZero: true,
+        border: {color: borderColor()},
+        grid: {color: borderColor()},
+        ticks: {color: bodyColor(), callback: percentTick}
+      },
+      y: {
+        grid: {display: false},
+        ticks: {color: bodyColor()}
+      }
+    }
+  }
+});
+
+// Fills a share chart. lists: [{community, list}] (items in range); categoriesOf(item) → its categories
+const updateShareBars = (chart, wrapperId, lists, order, categoriesOf, word) => {
+  const counted = lists.map(({community, list}) => {
+    const counts = new Map();
+    for (const item of list) {
+      for (const name of categoriesOf(item)) {
+        counts.set(name, (counts.get(name) || 0) + 1);
+      }
+    }
+    return {community, total: list.length, counts};
+  });
+  // Only categories some community uses in this range
+  const labels = order.filter(name => counted.some(({counts}) => counts.has(name)));
+  chart.data.labels = labels;
+  chart.data.datasets = counted.map(({community, total, counts}) => ({
+    label: community.display_name,
+    backgroundColor: compareState.colors.get(community.name),
+    data: labels.map(name => ((counts.get(name) || 0) / total) * 100),
+    counts: labels.map(name => counts.get(name) || 0),
+    total,
+    word,
+    barPercentage: 0.9,
+    categoryPercentage: 0.8
+  }));
+  // Height grows with the number of bars so every bar stays readable
+  document.getElementById(wrapperId).style.height = `${Math.max(200, (labels.length * ((counted.length * 22) + 18)) + 80)}px`;
+  chart.resize();
+  chart.update();
+};
+
+const compareWhatChart = createShareBars('compare-what-chart');
+const compareWhoChart = createShareBars('compare-who-chart');
+const compareCommentWhatChart = createShareBars('compare-comment-what-chart');
+
+// Line charts across communities: one line per community, gaps where there's no value
+const createCompareLines = ({points, tooltipLabel}) => new Chart(document.getElementById(points.id), {
+  type: 'line',
+  data: {labels: [], datasets: []},
+  options: {
+    maintainAspectRatio: false,
+    spanGaps: false,
+    plugins: {
+      legend: compareLegend(),
+      tooltip: {
+        callbacks: {
+          label: tooltipLabel
+        }
+      }
+    },
+    scales: {
+      x: {
+        grid: {color: borderColor(), drawOnChartArea: false},
+        ticks: {color: bodyColor(), maxRotation: 0, autoSkipPadding: 16}
+      },
+      y: {
+        beginAtZero: true,
+        border: {color: borderColor()},
+        grid: {color: borderColor()},
+        ticks: {color: bodyColor(), maxTicksLimit: 6, callback: percentTick}
+      }
+    },
+    elements: {
+      line: {borderWidth: 2},
+      point: {radius: points.radius, hitRadius: 10, hoverRadius: 5}
+    }
+  }
+});
+
+const compareTrendChart = createCompareLines({
+  points: {id: 'compare-trend-chart', radius: 4},
+  tooltipLabel: context => {
+    const {label, counts, totals} = context.dataset;
+    return `${label}: ${formatPercent(context.parsed.y / 100)} (${counts[context.dataIndex].toLocaleString('en-US')} of ${pluralize(totals[context.dataIndex], 'post')})`;
+  }
+});
+
+const compareActivityChart = createCompareLines({
+  points: {id: 'compare-activity-chart', radius: 0},
+  tooltipLabel: context => {
+    const {label, counts} = context.dataset;
+    return `${label}: ${context.parsed.y.toFixed(1)}% (${pluralize(counts[context.dataIndex], 'post')})`;
+  }
+});
+
+// Share of each community's posts with the chosen post type, per calendar year
+const updateCompareTrend = () => {
+  const {communities, from, to} = compareState;
+  const type = compareTrendSelect.value;
+  const years = [];
+  for (let year = yearOf(from); year <= yearOf(to); year++) {
+    years.push(year);
+  }
+  compareTrendChart.data.labels = years.map(String);
+  compareTrendChart.data.datasets = communities.map(community => {
+    const posts = inRange(community.posts, from, to);
+    const totals = years.map(year => posts.filter(post => yearOf(post.time) === year).length);
+    const counts = years.map(year => posts.filter(post => yearOf(post.time) === year && post.what.includes(type)).length);
+    const color = compareState.colors.get(community.name);
+    return {
+      label: community.display_name,
+      borderColor: color,
+      backgroundColor: color,
+      data: totals.map((total, index) => (total >= MIN_POSTS_PER_YEAR ? (counts[index] / total) * 100 : null)),
+      counts,
+      totals
+    };
+  });
+  compareTrendChart.update();
+  document.getElementById('compare-trend-subtitle').textContent =
+    `Share of each community's posts that are ${type}, per year, ${formatRange(from, to)}. Years with fewer than ${MIN_POSTS_PER_YEAR} posts are left out.`;
+};
+compareTrendSelect.addEventListener('change', updateCompareTrend);
+
+// Posts per month as a share of the community's posts in range. Months outside a community's
+// own data period are left empty rather than shown as 0.
+const updateCompareActivity = (from, to) => {
+  const {communities} = compareState;
+  let labels = [];
+  compareActivityChart.data.datasets = communities.map(community => {
+    const perMonth = countPostsPerMonth(community.posts, from, to);
+    labels = perMonth.labels;
+    const total = perMonth.counts.reduce((sum, count) => sum + count, 0);
+    const color = compareState.colors.get(community.name);
+    let month = monthStart(from);
+    const data = perMonth.counts.map(count => {
+      const covered = nextMonth(month) > community.start && month <= community.end;
+      month = nextMonth(month);
+      return covered && total > 0 ? (count / total) * 100 : null;
+    });
+    return {
+      label: community.display_name,
+      borderColor: color,
+      backgroundColor: color,
+      cubicInterpolationMode: 'monotone',
+      data,
+      counts: perMonth.counts
+    };
+  });
+  compareActivityChart.data.labels = labels;
+  compareActivityChart.update();
+  document.getElementById('compare-activity-subtitle').textContent =
+    `Posts per month as a share of each community's posts from ${formatRange(from, to)}`;
+};
+
+const updateCompareTable = (from, to) => {
+  const rows = compareState.communities.map(community => {
+    const posts = inRange(community.posts, from, to);
+    const comments = community.comments ? inRange(community.comments, from, to) : null;
+    const labeled = comments?.filter(comment => comment.who || comment.what.length > 0).length;
+    const times = [...posts, ...(comments ?? [])].map(item => item.time);
+    const tr = createElement('tr');
+    const name = createElement('th', 'fw-normal');
+    name.scope = 'row';
+    name.append(swatch(compareState.colors.get(community.name)), community.display_name);
+    tr.append(
+      name,
+      createElement('td', 'text-end', posts.length.toLocaleString('en-US')),
+      createElement('td', 'text-end', comments ? comments.length.toLocaleString('en-US') : 'n/a'),
+      createElement('td', 'text-end', comments ? labeled.toLocaleString('en-US') : 'n/a'),
+      createElement('td', '', times.length > 0 ? formatRange(Math.min(...times), Math.max(...times)) : 'No data in this range')
+    );
+    return tr;
+  });
+  document.querySelector('#compare-table tbody').replaceChildren(...rows);
+  document.getElementById('compare-table-subtitle').textContent = `Posts and comments from ${formatRange(from, to)}`;
+};
+
+const updateCompare = (from, to) => {
+  const {communities} = compareState;
+  compareState.from = from;
+  compareState.to = to;
+  compareSubtitle.textContent = `${listFormat.format(communities.map(community => community.display_name))}, ${formatRange(from, to)}`;
+
+  // Post type and poster type: share of each community's posts in range
+  const postLists = communities
+    .map(community => ({community, list: inRange(community.posts, from, to)}))
+    .filter(({list}) => list.length > 0);
+  const whatOrder = unique(communities.flatMap(community => community.whatOrder));
+  const whoOrder = unique(communities.flatMap(community => community.whoOrder));
+  updateShareBars(compareWhatChart, 'compare-what-wrapper', postLists, whatOrder, post => post.what, 'post');
+  updateShareBars(compareWhoChart, 'compare-who-wrapper', postLists, whoOrder, post => [post.who], 'post');
+  document.getElementById('compare-types-subtitle').textContent = postLists.length > 0 ?
+    `Share of each community's posts from ${formatRange(from, to)} (${perCommunity(postLists.map(({community, list}) => ({community, count: list.length})), 'post')})` :
+    `No posts from ${formatRange(from, to)}`;
+
+  // Comment type: only the labeled sample has comment types
+  const commentLists = communities
+    .map(community => ({community, list: inRange(community.comments ?? [], from, to).filter(comment => comment.what.length > 0)}))
+    .filter(({list}) => list.length > 0);
+  const commentOrder = unique(communities.flatMap(community => (community.commentsHaveWhat ? community.commentWhatOrder : [])));
+  const hasComments = commentLists.length > 0;
+  document.getElementById('compare-comment-what-wrapper').classList.toggle('d-none', !hasComments);
+  const commentsEmpty = document.getElementById('compare-comments-empty');
+  commentsEmpty.classList.toggle('d-none', hasComments);
+  commentsEmpty.textContent = hasComments ? '' : `No labeled comments from ${formatRange(from, to)}.`;
+  if (hasComments) {
+    updateShareBars(compareCommentWhatChart, 'compare-comment-what-wrapper', commentLists, commentOrder, comment => comment.what, 'labeled comment');
+  }
+  const sizes = unique(commentLists.map(({list}) => list.length));
+  const missing = communities.filter(community => !commentLists.some(entry => entry.community === community));
+  let commentsSubtitle = sizes.length === 1 ?
+    `Labeled comment sample, n = ${sizes[0].toLocaleString('en-US')} per community, ${formatRange(from, to)}` :
+    `Labeled comment sample (${perCommunity(commentLists.map(({community, list}) => ({community, count: list.length})), 'comment')}), ${formatRange(from, to)}`;
+  if (hasComments && missing.length > 0) {
+    commentsSubtitle += `. No labeled comments for ${listFormat.format(missing.map(community => community.display_name))}.`;
+  }
+  document.getElementById('compare-comments-subtitle').textContent = hasComments ? commentsSubtitle : '';
+
+  updateCompareTrend();
+  updateCompareActivity(from, to);
+  updateCompareTable(from, to);
+};
+
+const compareRange = createDateRange('compare', updateCompare);
+
+const setupCompare = communities => {
+  const enough = communities.length >= 2;
+  for (const element of document.querySelectorAll('[data-compare-content]')) {
+    element.classList.toggle('d-none', !enough);
+  }
+  document.getElementById('compare-empty').classList.toggle('d-none', enough);
+  if (!enough) {
+    compareSubtitle.textContent = communities[0]?.display_name ?? '';
     return;
   }
 
-  const allPosts = communities.reduce((sum, community) => sum + community.posts.length, 0);
-  const withComments = communities.filter(hasCommentData);
-  const allComments = withComments.reduce((sum, community) => sum + totalComments(community), 0);
-  const shareOf = (community, test) => community.posts.filter(test).length / community.posts.length;
-
-  const sections = [{
-    title: 'Overview',
-    rows: [
-      ['Share of all posts', community => formatPercent(community.posts.length / allPosts)],
-      ['Share of all comments', community => (hasCommentData(community) && allComments > 0 ? formatPercent(totalComments(community) / allComments) : 'n/a')],
-      ['Patient posters', community => formatPercent(patientShare(community.posts))],
-      ['Posts in busiest year', community => {
-        const busiest = busiestYear(community);
-        return `${formatPercent(busiest.count / community.posts.length)} (${busiest.year})`;
-      }]
-    ]
-  }, {
-    title: 'Poster Type',
-    rows: unique(communities.flatMap(community => community.whoOrder))
-      .map(name => [name, community => formatPercent(shareOf(community, post => post.who === name))])
-  }, {
-    title: 'Post Type',
-    rows: unique(communities.flatMap(community => community.whatOrder))
-      .map(name => [name, community => formatPercent(shareOf(community, post => post.what.includes(name)))])
-  }];
-
-  const table = createElement('table', 'table table-sm mb-0');
-  const headRow = createElement('tr');
-  headRow.append(createElement('th', '', ''));
-  for (const community of communities) {
-    const th = createElement('th', 'text-end', community.display_name);
-    th.scope = 'col';
-    th.append(createElement('div', 'small fw-normal text-body-secondary', pluralize(community.posts.length, 'post')));
-    headRow.append(th);
-  }
-  const thead = createElement('thead');
-  thead.append(headRow);
-  table.append(thead);
-
-  for (const section of sections) {
-    const tbody = createElement('tbody');
-    const titleRow = createElement('tr');
-    const titleCell = createElement('th', 'text-body-secondary pt-3', section.title);
-    titleCell.colSpan = communities.length + 1;
-    titleCell.scope = 'colgroup';
-    titleRow.append(titleCell);
-    tbody.append(titleRow);
-    for (const [label, value] of section.rows) {
-      const tr = createElement('tr');
-      const th = createElement('th', 'fw-normal', label);
-      th.scope = 'row';
-      tr.append(th, ...communities.map(community => createElement('td', 'text-end', value(community))));
-      tbody.append(tr);
-    }
-    table.append(tbody);
-  }
-
-  const wrapper = createElement('div', 'table-responsive');
-  wrapper.append(table);
-  compareContent.replaceChildren(wrapper, createElement('div', 'small text-body-secondary mt-2', 'A post can have more than one post type, so those rows can add up to more than 100%.'));
+  compareState.communities = communities;
+  compareState.colors = communityColors(communities);
+  const types = unique(communities.flatMap(community => community.whatOrder));
+  compareTrendSelect.replaceChildren(...types.map(name => new Option(name, name)));
+  // Period covered by any community's posts or comments (ISO dates compare as strings)
+  const starts = communities.flatMap(community => [community.range.start, community.commentRange.start]).sort();
+  const ends = communities.flatMap(community => [community.range.end, community.commentRange.end]).sort();
+  compareRange.setBounds({start: starts[0], end: ends.at(-1)});
 };
 
 // ---------------------------------------------------------------------------
@@ -1113,6 +1413,7 @@ const render = ({keepValues = false} = {}) => {
 
 const showSubreddit = name => {
   current = loaded.get(name);
+  unpinMonth();
   render();
 };
 
@@ -1164,7 +1465,7 @@ const init = async () => {
   }));
 
   const communities = [...loaded.values()];
-  renderCompare(communities);
+  setupCompare(communities);
   if (communities.length === 0) {
     return;
   }
