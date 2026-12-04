@@ -23,8 +23,10 @@
       "community": "kallmann_syndrome",
       "task": "posts",
       "predictions": true,
-      "legacy": true,
+      "legacy": false,
       "chart_models": [
+        "Majority-class baseline",
+        "Stratified random baseline",
         "TF-IDF + LR",
         "TF-IDF + SVM"
       ]
@@ -32,9 +34,14 @@
     {
       "community": "XXY",
       "task": "posts",
-      "predictions": false,
+      "predictions": true,
       "legacy": false,
-      "chart_models": []
+      "chart_models": [
+        "Majority-class baseline",
+        "Stratified random baseline",
+        "TF-IDF + LR",
+        "TF-IDF + SVM"
+      ]
     }
   ],
   "topic_map": false

@@ -3,77 +3,79 @@
   "task": "posts",
   "label": "Post type",
   "noun": "post",
-  "n": 148,
+  "n": 737,
   "models": [
     {
       "name": "Majority-class baseline",
-      "source": "hand-entered",
-      "n": 148,
-      "test_set": null,
-      "accuracy": 0.426,
-      "macro_f1": 0.149,
-      "macro_precision": 0.106,
-      "macro_recall": 0.25
+      "source": "predictions",
+      "file": "kallmann_syndrome_cv_baseline_predictions.csv",
+      "n": 737,
+      "folds": 5,
+      "test_set": "a947410aeedd",
+      "accuracy": 0.42198,
+      "macro_f1": 0.148377,
+      "macro_precision": 0.105495,
+      "macro_recall": 0.25,
+      "std": {
+        "accuracy": 0.002406,
+        "macro_f1": 0.000595,
+        "macro_precision": 0.000602,
+        "macro_recall": 0.0
+      }
     },
     {
       "name": "Stratified random baseline",
-      "source": "hand-entered",
-      "n": 148,
-      "test_set": null,
-      "accuracy": 0.236,
-      "macro_f1": 0.178,
-      "macro_precision": 0.178,
-      "macro_recall": 0.178
+      "source": "predictions",
+      "file": "kallmann_syndrome_cv_baseline_predictions.csv",
+      "n": 737,
+      "folds": 5,
+      "test_set": "a947410aeedd",
+      "accuracy": 0.30797,
+      "macro_f1": 0.227203,
+      "macro_precision": 0.226201,
+      "macro_recall": 0.228426,
+      "std": {
+        "accuracy": 0.052094,
+        "macro_f1": 0.038531,
+        "macro_precision": 0.038118,
+        "macro_recall": 0.039003
+      }
     },
     {
       "name": "TF-IDF + LR",
-      "source": "hand-entered",
-      "n": 148,
-      "test_set": null,
-      "accuracy": 0.547,
-      "macro_f1": 0.401,
-      "macro_precision": 0.388,
-      "macro_recall": 0.386
+      "source": "predictions",
+      "file": "kallmann_syndrome_cv_baseline_predictions.csv",
+      "n": 737,
+      "folds": 5,
+      "test_set": "a947410aeedd",
+      "accuracy": 0.533205,
+      "macro_f1": 0.500061,
+      "macro_precision": 0.5312,
+      "macro_recall": 0.501841,
+      "std": {
+        "accuracy": 0.027253,
+        "macro_f1": 0.042085,
+        "macro_precision": 0.076424,
+        "macro_recall": 0.052605
+      }
     },
     {
       "name": "TF-IDF + SVM",
-      "source": "hand-entered",
-      "n": 148,
-      "test_set": null,
-      "accuracy": 0.52,
-      "macro_f1": 0.349,
-      "macro_precision": 0.336,
-      "macro_recall": 0.352
-    },
-    {
-      "name": "DistilBERT (max 256)",
-      "source": "hand-entered",
-      "n": 148,
-      "test_set": null,
-      "accuracy": 0.642,
-      "macro_f1": 0.386,
-      "macro_precision": 0.484,
-      "macro_recall": 0.428
-    },
-    {
-      "name": "DistilBERT (max 512)",
-      "source": "hand-entered",
-      "n": 148,
-      "test_set": null,
-      "accuracy": 0.655,
-      "macro_f1": 0.405,
-      "macro_precision": 0.437,
-      "macro_recall": 0.44
-    },
-    {
-      "name": "Qwen3-4B few-shot",
-      "source": "hand-entered",
-      "n": 148,
-      "test_set": null,
-      "accuracy": 0.676,
-      "macro_f1": 0.568,
-      "macro_precision": 0.649,
-      "macro_recall": 0.335
+      "source": "predictions",
+      "file": "kallmann_syndrome_cv_baseline_predictions.csv",
+      "n": 737,
+      "folds": 5,
+      "test_set": "a947410aeedd",
+      "accuracy": 0.550855,
+      "macro_f1": 0.497776,
+      "macro_precision": 0.538321,
+      "macro_recall": 0.486684,
+      "std": {
+        "accuracy": 0.018981,
+        "macro_f1": 0.087103,
+        "macro_precision": 0.109561,
+        "macro_recall": 0.081425
+      }
     }
   ]
 }
