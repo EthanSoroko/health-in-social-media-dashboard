@@ -145,10 +145,12 @@ const renderModelPerformance = () => {
   subtitle.textContent = `${label} classification, 5-fold cross-validation${sizes.length > 0 ? ` (${listFormat.format(sizes)})` : ''}. ` +
     `Mean ± standard deviation across folds; best mean in each column in bold${hasMissing ? `; ${MISSING} means not available yet` : ''}.`;
 
-  // Notes: expected models with no results yet (named by family, e.g. "DistilBERT" for both
-  // max lengths), and models with results that the chart can't show
+  // Notes: expected models with no results yet (named by family, e.g. "DistilBERT", when every
+  // model of the family is missing, else by full name), and models with results the chart can't show
   const notYet = names.filter(name => columns.every(column => valueOf(name, column) === null));
-  const families = unique(notYet.map(name => name.replace(/\s*\(.*\)$/, '')));
+  const familyOf = name => name.replace(/\s*\(.*\)$/, '');
+  const families = unique(notYet.map(name =>
+    names.filter(other => familyOf(other) === familyOf(name)).every(other => notYet.includes(other)) ? familyOf(name) : name));
   const chartModels = entryFor(state.tableCommunity, state.task)?.chart_models ?? [];
   const withoutPredictions = names.filter(name => !notYet.includes(name) && !chartModels.includes(name));
   document.getElementById('model-performance-note').replaceChildren(...[
