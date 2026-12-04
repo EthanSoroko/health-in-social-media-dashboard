@@ -35,73 +35,105 @@ const communityColors = communities => new Map(communities.map((community, index
 const perCommunity = (entries, word) =>
   listFormat.format(entries.map(({community, count}) => `${community.display_name}: ${pluralize(count, word)}`));
 
-// Grouped horizontal bars: one group per category, one bar per community
-const createShareBars = id => new Chart(document.getElementById(id), {
-  type: 'bar',
-  data: {labels: [], datasets: []},
-  options: {
-    indexAxis: 'y',
-    maintainAspectRatio: false,
-    plugins: {
-      legend: compareLegend(),
-      tooltip: {
-        axis: 'y',
-        callbacks: {
-          label: context => {
-            const {label, counts, total, word} = context.dataset;
-            return `${label}: ${formatPercent(context.parsed.x / 100)} (${counts[context.dataIndex].toLocaleString('en-US')} of ${pluralize(total, word)})`;
+// Doughnuts, one per community, drawn like the Dashboard's (same category colors, count in the
+// center), with one legend table: a row per category and a percentage column per community.
+// size: the doughnut's width and height in px. Returns update(lists, order, colors, categoriesOf, word).
+const createCompareDonuts = (prefix, {size}) => {
+  const donutsElement = document.getElementById(`${prefix}-donuts`);
+  const legend = document.getElementById(`${prefix}-legend`);
+  const donuts = new Map(); // community name → {element, chart, center}
+
+  const donutFor = community => {
+    if (donuts.has(community.name)) {
+      return donuts.get(community.name);
+    }
+    const element = createElement('div', 'text-center');
+    const name = createElement('div', 'mb-2', community.display_name);
+    const wrapper = createElement('div', 'breakdown-donut');
+    wrapper.style.width = `${size}px`;
+    wrapper.style.height = `${size}px`;
+    const canvas = createElement('canvas');
+    canvas.setAttribute('aria-describedby', legend.id);
+    canvas.setAttribute('aria-label', community.display_name);
+    const center = createElement('div', 'breakdown-donut-center');
+    wrapper.append(canvas, center);
+    element.append(name, wrapper);
+    const chart = new Chart(canvas, {
+      type: 'doughnut',
+      data: {labels: [], datasets: [{data: [], backgroundColor: [], borderColor: '#fff', borderWidth: 2, hoverOffset: 4}]},
+      options: {
+        maintainAspectRatio: false,
+        cutout: '62%',
+        plugins: {
+          legend: {display: false},
+          tooltip: {
+            callbacks: {
+              label: context => {
+                const total = context.dataset.data.reduce((sum, count) => sum + count, 0);
+                return `${context.label}: ${context.parsed} (${formatPercent(context.parsed / total)})`;
+              }
+            }
           }
         }
       }
-    },
-    scales: {
-      x: {
-        beginAtZero: true,
-        border: {color: borderColor()},
-        grid: {color: borderColor()},
-        ticks: {color: bodyColor(), callback: percentTick}
-      },
-      y: {
-        grid: {display: false},
-        ticks: {color: bodyColor()}
-      }
-    }
-  }
-});
+    });
+    const donut = {element, chart, center};
+    donuts.set(community.name, donut);
+    return donut;
+  };
 
-// Fills a share chart. lists: [{community, list}] (items in range); categoriesOf(item) → its categories
-const updateShareBars = (chart, wrapperId, lists, order, categoriesOf, word) => {
-  const counted = lists.map(({community, list}) => {
-    const counts = new Map();
-    for (const item of list) {
-      for (const name of categoriesOf(item)) {
-        counts.set(name, (counts.get(name) || 0) + 1);
+  return (lists, order, colors, categoriesOf, word) => {
+    const counted = lists.map(({community, list}) => {
+      const counts = new Map();
+      for (const item of list) {
+        for (const name of categoriesOf(item)) {
+          counts.set(name, (counts.get(name) || 0) + 1);
+        }
       }
-    }
-    return {community, total: list.length, counts};
-  });
-  // Only categories some community uses in this range
-  const labels = order.filter(name => counted.some(({counts}) => counts.has(name)));
-  chart.data.labels = labels;
-  chart.data.datasets = counted.map(({community, total, counts}) => ({
-    label: community.display_name,
-    backgroundColor: compareState.colors.get(community.name),
-    data: labels.map(name => ((counts.get(name) || 0) / total) * 100),
-    counts: labels.map(name => counts.get(name) || 0),
-    total,
-    word,
-    barPercentage: 0.9,
-    categoryPercentage: 0.8
-  }));
-  // Height grows with the number of bars so every bar stays readable
-  document.getElementById(wrapperId).style.height = `${Math.max(200, (labels.length * ((counted.length * 22) + 18)) + 80)}px`;
-  chart.resize();
-  chart.update();
+      // Like the Dashboard, shares are of the labels counted (a few posts have two post types)
+      const labelTotal = [...counts.values()].reduce((sum, count) => sum + count, 0);
+      return {community, itemCount: list.length, counts, labelTotal};
+    });
+    const names = order.filter(name => counted.some(({counts}) => counts.has(name)));
+
+    donutsElement.replaceChildren(...counted.map(({community, itemCount, counts}) => {
+      const donut = donutFor(community);
+      donut.chart.data.labels = names;
+      donut.chart.data.datasets[0].data = names.map(name => counts.get(name) || 0);
+      donut.chart.data.datasets[0].backgroundColor = names.map(name => colors.get(name));
+      donut.chart.update();
+      donut.center.replaceChildren(
+        createElement('strong', '', itemCount.toLocaleString('en-US')),
+        createElement('span', '', itemCount === 1 ? word : `${word}s`)
+      );
+      return donut.element;
+    }));
+
+    const head = createElement('thead');
+    const headRow = createElement('tr');
+    headRow.append(createElement('th', '', ''), ...counted.map(({community}) => {
+      const th = createElement('th', 'num fw-normal text-body-secondary', community.display_name);
+      th.scope = 'col';
+      return th;
+    }));
+    head.append(headRow);
+    const body = createElement('tbody');
+    body.append(...names.map(name => {
+      const tr = createElement('tr');
+      const label = createElement('th', 'fw-normal');
+      label.scope = 'row';
+      label.append(swatch(colors.get(name)), name);
+      tr.append(label, ...counted.map(({counts, labelTotal}) =>
+        createElement('td', 'num', formatPercent((counts.get(name) || 0) / labelTotal))));
+      return tr;
+    }));
+    legend.replaceChildren(head, body);
+  };
 };
 
-const compareWhatChart = createShareBars('compare-what-chart');
-const compareWhoChart = createShareBars('compare-who-chart');
-const compareCommentWhatChart = createShareBars('compare-comment-what-chart');
+const updateCompareWhat = createCompareDonuts('compare-what', {size: 180});
+const updateCompareWho = createCompareDonuts('compare-who', {size: 180});
+const updateCompareCommentWhat = createCompareDonuts('compare-comment-what', {size: 240});
 
 // Line charts across communities: one line per community, gaps where there's no value
 const createCompareLines = ({points, tooltipLabel}) => new Chart(document.getElementById(points.id), {
@@ -248,8 +280,8 @@ const updateCompare = (from, to) => {
     .filter(({list}) => list.length > 0);
   const whatOrder = unique(communities.flatMap(community => community.whatOrder));
   const whoOrder = unique(communities.flatMap(community => community.whoOrder));
-  updateShareBars(compareWhatChart, 'compare-what-wrapper', postLists, whatOrder, post => post.what, 'post');
-  updateShareBars(compareWhoChart, 'compare-who-wrapper', postLists, whoOrder, post => [post.who], 'post');
+  updateCompareWhat(postLists, whatOrder, colorsFor(whatOrder), post => post.what, 'post');
+  updateCompareWho(postLists, whoOrder, colorsFor(whoOrder), post => [post.who], 'post');
   document.getElementById('compare-types-subtitle').textContent = postLists.length > 0 ?
     `Share of each community's posts from ${formatRange(from, to)} (${perCommunity(postLists.map(({community, list}) => ({community, count: list.length})), 'post')})` :
     `No posts from ${formatRange(from, to)}`;
@@ -260,12 +292,12 @@ const updateCompare = (from, to) => {
     .filter(({list}) => list.length > 0);
   const commentOrder = unique(communities.flatMap(community => (community.commentsHaveWhat ? community.commentWhatOrder : [])));
   const hasComments = commentLists.length > 0;
-  document.getElementById('compare-comment-what-wrapper').classList.toggle('d-none', !hasComments);
+  document.getElementById('compare-comment-what-content').classList.toggle('d-none', !hasComments);
   const commentsEmpty = document.getElementById('compare-comments-empty');
   commentsEmpty.classList.toggle('d-none', hasComments);
   commentsEmpty.textContent = hasComments ? '' : `No labeled comments from ${formatRange(from, to)}.`;
   if (hasComments) {
-    updateShareBars(compareCommentWhatChart, 'compare-comment-what-wrapper', commentLists, commentOrder, comment => comment.what, 'labeled comment');
+    updateCompareCommentWhat(commentLists, commentOrder, colorsFor(commentOrder), comment => comment.what, 'labeled comment');
   }
   const sizes = unique(commentLists.map(({list}) => list.length));
   const missing = communities.filter(community => !commentLists.some(entry => entry.community === community));

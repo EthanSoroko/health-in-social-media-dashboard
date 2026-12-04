@@ -804,15 +804,13 @@
               <div class="row g-4">
                 <div class="col-lg-6">
                   <h6 class="text-body-secondary">Post Type</h6>
-                  <div class="c-chart-wrapper" id="compare-what-wrapper">
-                    <canvas id="compare-what-chart" role="img" aria-label="Share of each community's posts by post type"></canvas>
-                  </div>
+                  <div class="d-flex flex-wrap gap-4 mb-3" id="compare-what-donuts"></div>
+                  <table class="table table-sm breakdown-legend mb-0" id="compare-what-legend"></table>
                 </div>
                 <div class="col-lg-6">
                   <h6 class="text-body-secondary">Poster Type</h6>
-                  <div class="c-chart-wrapper" id="compare-who-wrapper">
-                    <canvas id="compare-who-chart" role="img" aria-label="Share of each community's posts by poster type"></canvas>
-                  </div>
+                  <div class="d-flex flex-wrap gap-4 mb-3" id="compare-who-donuts"></div>
+                  <table class="table table-sm breakdown-legend mb-0" id="compare-who-legend"></table>
                 </div>
               </div>
             </div>
@@ -821,8 +819,10 @@
                 <h5 class="mb-0">Comment Type</h5>
                 <span class="small text-body-secondary" id="compare-comments-subtitle"></span>
               </div>
-              <div class="c-chart-wrapper" id="compare-comment-what-wrapper">
-                <canvas id="compare-comment-what-chart" role="img" aria-label="Share of each community's labeled comments by comment type"></canvas>
+              <!-- Doughnuts side by side, legend to their right (it wraps below on narrow screens) -->
+              <div class="d-flex flex-wrap align-items-center gap-4" id="compare-comment-what-content">
+                <div class="d-flex flex-wrap gap-4" id="compare-comment-what-donuts"></div>
+                <table class="table table-sm breakdown-legend mb-0" id="compare-comment-what-legend"></table>
               </div>
               <p class="text-body-secondary mb-0 d-none" id="compare-comments-empty"></p>
             </div>

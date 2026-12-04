@@ -32,7 +32,8 @@
   min-width: 14rem;
   --cui-table-bg: transparent;
 }
-.breakdown-legend td {
+.breakdown-legend td,
+.breakdown-legend th {
   padding: 0.2rem 0.5rem;
   border: 0;
 }
