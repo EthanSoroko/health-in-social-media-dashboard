@@ -45,17 +45,21 @@ const entryFor = (community, task) => state.index.results.find(entry => entry.co
 const displayName = name => state.subreddits.find(subreddit => subreddit.name === name)?.display_name ?? name;
 const taskInfo = () => state.index.tasks[state.task];
 
-// The Model Performance table's models for a task, in table order: the build script's order
-// (index.json model_order), then any others
+// The Model Performance table's models for a task, in table order: every model the build script
+// expects (index.json model_order), including ones without results yet (shown as "—"), then any
+// others that have results
 const tableModelNames = task => {
   const order = state.index.model_order;
   const rank = name => (order.includes(name) ? order.indexOf(name) : order.length);
-  return unique(state.subreddits
+  return unique([...order, ...state.subreddits
     .map(subreddit => state.results.get(keyOf(subreddit.name, task)))
     .filter(Boolean)
-    .flatMap(results => results.models.map(model => model.name)))
+    .flatMap(results => results.models.map(model => model.name))])
     .sort((a, b) => rank(a) - rank(b));
 };
+
+// The chart and confusion matrix open on this model when it has predictions (else the first that does)
+const DEFAULT_CHART_MODEL = 'Qwen3-4B few-shot';
 
 // ---------------------------------------------------------------------------
 // Model Performance: the community picked in the card's dropdown (one at a time, so the table
@@ -141,12 +145,18 @@ const renderModelPerformance = () => {
   subtitle.textContent = `${label} classification, 5-fold cross-validation${sizes.length > 0 ? ` (${listFormat.format(sizes)})` : ''}. ` +
     `Mean ± standard deviation across folds; best mean in each column in bold${hasMissing ? `; ${MISSING} means not available yet` : ''}.`;
 
-  // Which table models the chart can't show
+  // Notes: expected models with no results yet (named by family, e.g. "DistilBERT" for both
+  // max lengths), and models with results that the chart can't show
+  const notYet = names.filter(name => columns.every(column => valueOf(name, column) === null));
+  const families = unique(notYet.map(name => name.replace(/\s*\(.*\)$/, '')));
   const chartModels = entryFor(state.tableCommunity, state.task)?.chart_models ?? [];
-  const withoutPredictions = names.filter(name => !chartModels.includes(name));
-  document.getElementById('model-performance-note').textContent = chartModels.length > 0 && withoutPredictions.length > 0 ?
-    `The chart and confusion matrix below show only models with prediction files: ${listFormat.format(chartModels)}.` :
-    '';
+  const withoutPredictions = names.filter(name => !notYet.includes(name) && !chartModels.includes(name));
+  document.getElementById('model-performance-note').replaceChildren(...[
+    families.length > 0 &&
+      `${listFormat.format(families)} will be added when ${families.length === 1 ? 'its' : 'their'} 5-fold cross-validation predictions are available.`,
+    chartModels.length > 0 && withoutPredictions.length > 0 &&
+      `The chart and confusion matrix below show only models with prediction files: ${listFormat.format(chartModels)}.`
+  ].filter(Boolean).map(line => createElement('div', '', line)));
 };
 
 // ---------------------------------------------------------------------------
@@ -288,8 +298,10 @@ const updatePredictionsSection = async () => {
     option.disabled = index < 0;
     return option;
   }));
-  const keep = [...predictionsModelSelect.options].find(option => !option.disabled && option.dataset.name === previous) ??
-    [...predictionsModelSelect.options].find(option => !option.disabled);
+  // Keep the model picked before (when switching community or task), else open on the default
+  const enabled = [...predictionsModelSelect.options].filter(option => !option.disabled);
+  const keep = enabled.find(option => option.dataset.name === previous) ??
+    enabled.find(option => option.dataset.name === DEFAULT_CHART_MODEL) ?? enabled[0];
   predictionsModelSelect.value = keep.value;
   current = {community, task, predictions};
 
