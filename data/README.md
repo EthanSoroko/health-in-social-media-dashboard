@@ -15,7 +15,10 @@ data/
       summary.json                 counts and dates for the About page (written by scripts/build_labeled_data.py)
       test_predictions.csv         source for predictions.json (not read by the page)
     XXY/                           same files (no predictions yet)
-  topics/                          BERTopic results copied from the team's analysis repo (not read by the page yet)
+  topics/
+    bertopic_merge_free_topic_results.csv   BERTopic results, copied unchanged from the team's analysis repo
+    topic_labels.csv               short label for each topic (columns: topic, label), edited by hand
+    topics.json                    Topics Across Communities on compare.html (written by scripts/build_topics.py)
   labeled/                         labeled CSV exports, source for posts.json and comments.json (not read by the page)
 ```
 
@@ -173,6 +176,19 @@ What the Comments view shows:
 - A community without `comments.json` says "Not available for comments yet." in every section.
 
 ## Building the files with the scripts
+
+### Topics (topics.json)
+
+```
+python3 scripts/build_topics.py           # write data/topics/topics.json
+python3 scripts/build_topics.py --check   # check that it's up to date
+```
+
+Rerun it after changing `topic_labels.csv` or replacing the BERTopic results CSV. Every topic in the
+results needs a label. Topic -1 (documents that fit no topic) isn't shown as a row; its shares give
+the "fit no topic" percentage in the subtitle. Topics are grouped by the CSV's `category` column and
+sorted within a group by the size of `diff`, the r/XXY minus r/kallmann_syndrome difference from a
+regression adjusted for length and post vs. comment, so it isn't exactly the gap between the two shares.
 
 ### From the labeled CSVs (posts.json and comments.json)
 

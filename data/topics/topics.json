@@ -1,0 +1,610 @@
+{
+  "communities": [
+    "kallmann_syndrome",
+    "XXY"
+  ],
+  "diff": {
+    "minuend": "XXY",
+    "subtrahend": "kallmann_syndrome"
+  },
+  "outlier_share": {
+    "kallmann_syndrome": 0.6121819583654587,
+    "XXY": 0.5868499863871495
+  },
+  "groups": [
+    {
+      "category": "more kallmann",
+      "title": "More in r/kallmann_syndrome",
+      "topics": [
+        {
+          "topic": 1,
+          "label": "Smell / anosmia",
+          "keywords": [
+            "smell",
+            "sense",
+            "anosmia",
+            "hearing"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.052428681572860444,
+            "XXY": 0.0025864416008712222
+          },
+          "diff": -0.05029322800240956,
+          "ci90": [
+            -0.06743063702452322,
+            -0.033155818980295904
+          ]
+        },
+        {
+          "topic": 7,
+          "label": "Delayed puberty",
+          "keywords": [
+            "puberty",
+            "late",
+            "delayed",
+            "treatment"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.029683885890516577,
+            "XXY": 0.0038115981486523277
+          },
+          "diff": -0.024376115074597863,
+          "ci90": [
+            -0.04133418308259544,
+            -0.007418047066600288
+          ]
+        },
+        {
+          "topic": 15,
+          "label": "Sexual experience",
+          "keywords": [
+            "porn",
+            "think",
+            "sex",
+            "sexual"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.02467232074016962,
+            "XXY": 0.0021780560849441874
+          },
+          "diff": -0.01930544106658169,
+          "ci90": [
+            -0.029391254168211495,
+            -0.009219627964951887
+          ]
+        },
+        {
+          "topic": 13,
+          "label": "LH & FSH levels",
+          "keywords": [
+            "lh",
+            "fsh",
+            "puberty",
+            "testosterone"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.02081727062451812,
+            "XXY": 0.0051728832017424444
+          },
+          "diff": -0.013748899147122032,
+          "ci90": [
+            -0.021132661684309474,
+            -0.0063651366099345885
+          ]
+        },
+        {
+          "topic": 24,
+          "label": "Testosterone injections",
+          "keywords": [
+            "testosterone",
+            "injections",
+            "injection",
+            "gel"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.00963762528912876,
+            "XXY": 0.0028586986114892458
+          },
+          "diff": -0.005746947774326063,
+          "ci90": [
+            -0.009612722746378602,
+            -0.001881172802273525
+          ]
+        }
+      ]
+    },
+    {
+      "category": "more xxy",
+      "title": "More in r/XXY",
+      "topics": [
+        {
+          "topic": 17,
+          "label": "Karyotype testing",
+          "keywords": [
+            "karyotype",
+            "mosaic",
+            "test",
+            "ml"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.0007710100231303007,
+            "XXY": 0.03280696977947182
+          },
+          "diff": 0.0323041928038772,
+          "ci90": [
+            0.025817293563614934,
+            0.03879109204413947
+          ]
+        },
+        {
+          "topic": 5,
+          "label": "Testicle size",
+          "keywords": [
+            "size",
+            "testicles",
+            "small",
+            "balls"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.002313030069390902,
+            "XXY": 0.03961339504492241
+          },
+          "diff": 0.032024517458809326,
+          "ci90": [
+            0.02279356984308068,
+            0.04125546507453797
+          ]
+        },
+        {
+          "topic": 3,
+          "label": "Parenting",
+          "keywords": [
+            "son",
+            "early",
+            "baby",
+            "know"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.003469545104086353,
+            "XXY": 0.019602504764497687
+          },
+          "diff": 0.02202043385733236,
+          "ci90": [
+            0.011962321549135787,
+            0.03207854616552894
+          ]
+        },
+        {
+          "topic": 16,
+          "label": "Body shape",
+          "keywords": [
+            "hair",
+            "body",
+            "hips",
+            "legs"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.004240555127216654,
+            "XXY": 0.0127960794990471
+          },
+          "diff": 0.01612012323534673,
+          "ci90": [
+            0.009678135356358883,
+            0.022562111114334572
+          ]
+        },
+        {
+          "topic": 6,
+          "label": "Getting tested",
+          "keywords": [
+            "test",
+            "doctor",
+            "tested",
+            "symptoms"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.009252120277563608,
+            "XXY": 0.03335148380070787
+          },
+          "diff": 0.015832290127916954,
+          "ci90": [
+            0.010629957315647861,
+            0.021034622940186046
+          ]
+        },
+        {
+          "topic": 28,
+          "label": "Starting TRT",
+          "keywords": [
+            "trt",
+            "started",
+            "year",
+            "natural"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.005397070161912105,
+            "XXY": 0.021644432344132863
+          },
+          "diff": 0.014594050054705317,
+          "ci90": [
+            0.009711498328132851,
+            0.01947660178127778
+          ]
+        },
+        {
+          "topic": 9,
+          "label": "Sperm & semen",
+          "keywords": [
+            "sperm",
+            "semen",
+            "orgasm",
+            "produce"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.004240555127216654,
+            "XXY": 0.013340593520283148
+          },
+          "diff": 0.008670564953617128,
+          "ci90": [
+            0.003358381005564447,
+            0.01398274890166981
+          ]
+        }
+      ]
+    },
+    {
+      "category": "shared",
+      "title": "Discussed at similar rates",
+      "topics": [
+        {
+          "topic": 22,
+          "label": "Social life",
+          "keywords": [
+            "friends",
+            "social",
+            "people",
+            "talk"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.0065535851966075555,
+            "XXY": 0.0025864416008712222
+          },
+          "diff": -0.003392096785369797,
+          "ci90": [
+            -0.006188153156076511,
+            -0.000596040414663082
+          ]
+        },
+        {
+          "topic": 27,
+          "label": "Libido",
+          "keywords": [
+            "libido",
+            "sex",
+            "times",
+            "high"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.003469545104086353,
+            "XXY": 0.004628369180506398
+          },
+          "diff": 0.0018958890088296052,
+          "ci90": [
+            -0.0011924516237826397,
+            0.00498422964144185
+          ]
+        },
+        {
+          "topic": 20,
+          "label": "Information & thanks",
+          "keywords": [
+            "unfair",
+            "information",
+            "hey",
+            "excellent"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.008481110254433308,
+            "XXY": 0.011026408930029949
+          },
+          "diff": -0.0014947924367359107,
+          "ci90": [
+            -0.00610027688795855,
+            0.0031106920144867295
+          ]
+        },
+        {
+          "topic": 19,
+          "label": "Low T & diabetes",
+          "keywords": [
+            "testosterone",
+            "diabetes",
+            "levels",
+            "low"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.008481110254433308,
+            "XXY": 0.007759324802613667
+          },
+          "diff": -0.0013799118178278332,
+          "ci90": [
+            -0.0050556983251919905,
+            0.0022958746895363237
+          ]
+        },
+        {
+          "topic": 29,
+          "label": "Penis size",
+          "keywords": [
+            "penis",
+            "girth",
+            "size",
+            "erect"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.0038550501156515036,
+            "XXY": 0.003675469643343316
+          },
+          "diff": -0.0006569783155444616,
+          "ci90": [
+            -0.005006858297087309,
+            0.0036929016659983855
+          ]
+        },
+        {
+          "topic": 25,
+          "label": "Looking younger",
+          "keywords": [
+            "look",
+            "younger",
+            "age",
+            "years"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.0065535851966075555,
+            "XXY": 0.009392866866321807
+          },
+          "diff": -0.00040656537451873277,
+          "ci90": [
+            -0.004780154577249083,
+            0.0039670238282116166
+          ]
+        },
+        {
+          "topic": 21,
+          "label": "Height",
+          "keywords": [
+            "height",
+            "tall",
+            "taller",
+            "shorter"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.006939090208172706,
+            "XXY": 0.008031581813231691
+          },
+          "diff": -0.00036776806002945816,
+          "ci90": [
+            -0.005468093470222823,
+            0.004732557350163907
+          ]
+        }
+      ]
+    },
+    {
+      "category": "inconclusive",
+      "title": "Inconclusive",
+      "topics": [
+        {
+          "topic": 11,
+          "label": "Estrogen & HRT",
+          "keywords": [
+            "progesterone",
+            "estrogen",
+            "hrt",
+            "hormones"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.026599845797995375,
+            "XXY": 0.008303838823849713
+          },
+          "diff": -0.01748513546595882,
+          "ci90": [
+            -0.03174633795571873,
+            -0.0032239329761989035
+          ]
+        },
+        {
+          "topic": 10,
+          "label": "hCG & sperm production",
+          "keywords": [
+            "hcg",
+            "testosterone",
+            "sperm",
+            "production"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.016576715497301466,
+            "XXY": 0.0014974135583991288
+          },
+          "diff": -0.014664165403410135,
+          "ci90": [
+            -0.02518267888340788,
+            -0.004145651923412388
+          ]
+        },
+        {
+          "topic": 14,
+          "label": "Weight & diet",
+          "keywords": [
+            "eat",
+            "weight",
+            "fat",
+            "diet"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.009252120277563608,
+            "XXY": 0.02055540430166077
+          },
+          "diff": 0.011177441007283727,
+          "ci90": [
+            0.0018873633007793784,
+            0.020467518713788074
+          ]
+        },
+        {
+          "topic": 18,
+          "label": "Facial hair & voice",
+          "keywords": [
+            "beard",
+            "hair",
+            "face",
+            "voice"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.01927525057825752,
+            "XXY": 0.013340593520283148
+          },
+          "diff": -0.006844471223832449,
+          "ci90": [
+            -0.019224938680854408,
+            0.005535996233189511
+          ]
+        },
+        {
+          "topic": 8,
+          "label": "Injections vs. gel",
+          "keywords": [
+            "injections",
+            "injection",
+            "gel",
+            "use"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.013492675404780262,
+            "XXY": 0.021099918322896816
+          },
+          "diff": 0.005371267201983175,
+          "ci90": [
+            -0.0047922504777735886,
+            0.015534784881739937
+          ]
+        },
+        {
+          "topic": 26,
+          "label": "Work & jobs",
+          "keywords": [
+            "manager",
+            "work",
+            "worked",
+            "job"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.0030840400925212026,
+            "XXY": 0.00871222433977675
+          },
+          "diff": 0.005348468561086526,
+          "ci90": [
+            -0.00033226353576863623,
+            0.011029200657941687
+          ]
+        },
+        {
+          "topic": 23,
+          "label": "Support groups",
+          "keywords": [
+            "patients",
+            "group",
+            "talk",
+            "people"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.009252120277563608,
+            "XXY": 0.0044922406751973865
+          },
+          "diff": -0.0051098603087228614,
+          "ci90": [
+            -0.010192589059188,
+            -2.7131558257722718e-05
+          ]
+        },
+        {
+          "topic": 12,
+          "label": "Finding specialists",
+          "keywords": [
+            "endocrinologist",
+            "endo",
+            "specialist",
+            "urologist"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.015034695451040863,
+            "XXY": 0.011298665940647972
+          },
+          "diff": -0.004553499677923897,
+          "ci90": [
+            -0.011198257808669596,
+            0.002091258452821803
+          ]
+        },
+        {
+          "topic": 2,
+          "label": "Fertility & IVF",
+          "keywords": [
+            "fertility",
+            "kids",
+            "ivf",
+            "children"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.016576715497301466,
+            "XXY": 0.012659950993738088
+          },
+          "diff": -0.004205936917192591,
+          "ci90": [
+            -0.011752573149654104,
+            0.003340699315268921
+          ]
+        },
+        {
+          "topic": 0,
+          "label": "Thanks & encouragement",
+          "keywords": [
+            "thank",
+            "thanks",
+            "videos",
+            "good"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.03469545104086353,
+            "XXY": 0.05962428532534713
+          },
+          "diff": -0.0035508122197337373,
+          "ci90": [
+            -0.012742014409799001,
+            0.005640389970331528
+          ]
+        },
+        {
+          "topic": 4,
+          "label": "Gender identity",
+          "keywords": [
+            "intersex",
+            "trans",
+            "male",
+            "gender"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.012721665381649962,
+            "XXY": 0.014701878573373264
+          },
+          "diff": 0.0035128349830473213,
+          "ci90": [
+            -0.00695942493566469,
+            0.013985094901759334
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -850,6 +850,15 @@
                 <canvas class="chart" id="compare-activity-chart" height="300" role="img" aria-label="Posts per month as a share of each community's posts"></canvas>
               </div>
             </div>
+            <!-- Topics Across Communities: drawn in js/compare.js from data/topics/topics.json -->
+            <div class="card-body border-top" id="compare-topics" data-compare-content>
+              <div class="mb-3">
+                <h5 class="mb-0">Topics Across Communities</h5>
+                <div class="small text-body-secondary" id="compare-topics-subtitle"></div>
+              </div>
+              <div class="d-flex flex-wrap gap-3 mb-2" id="compare-topics-legend"></div>
+              <div id="compare-topics-groups"></div>
+            </div>
             <div class="card-body border-top" data-compare-content>
               <div class="d-flex flex-wrap align-items-baseline gap-2 mb-3">
                 <h5 class="mb-0">Data Coverage</h5>

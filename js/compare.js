@@ -13,7 +13,8 @@
 
 // ---------------------------------------------------------------------------
 // Compare Communities: every ready community side by side, as shares of its own posts or
-// comments (the communities differ a lot in size). Its date range filters every chart and the table.
+// comments (the communities differ a lot in size). Its date range filters every chart and the table
+// except Topics Across Communities, which shows one fixed BERTopic analysis.
 // ---------------------------------------------------------------------------
 const MIN_POSTS_PER_YEAR = 10; // fewer posts than this in a year: the trend line leaves a gap
 const compareState = {communities: [], colors: new Map(), from: null, to: null};
@@ -315,6 +316,153 @@ const updateCompare = (from, to) => {
   updateCompareTable(from, to);
 };
 
+// ---------------------------------------------------------------------------
+// Topics Across Communities (data/topics/topics.json, built by scripts/build_topics.py): one
+// chart per group of topics, one row per topic with a dot for each community's share joined by
+// a line. Every group uses the same x axis and label width so the rows line up.
+// ---------------------------------------------------------------------------
+const TOPIC_ROW_HEIGHT = 34;
+const TOPIC_LABEL_WIDTH = 210;
+const formatPoints = value => `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value * 100).toFixed(1)}`;
+
+// CoreUI's tooltip shows only the title and one line per dataset; add the topic's details below
+const topicTooltip = context => {
+  coreui.ChartJS.customTooltips(context);
+  const {chart, tooltip} = context;
+  const element = chart.canvas.parentNode.querySelector('.chartjs-tooltip');
+  if (!element || tooltip.opacity === 0 || !tooltip.dataPoints?.length) {
+    return;
+  }
+  const topic = chart.$topics[tooltip.dataPoints[0].dataIndex];
+  const body = element.querySelector('tbody');
+  for (const line of chart.$details(topic)) {
+    const row = createElement('tr');
+    const cell = createElement('td', '', line);
+    cell.style.borderWidth = 0;
+    row.append(cell);
+    body.append(row);
+  }
+};
+
+const renderTopics = (data, subreddits) => {
+  const names = new Map(subreddits.map(subreddit => [subreddit.name, subreddit.display_name]));
+  const nameOf = community => names.get(community) ?? community;
+  const colorOf = community => compareState.colors.get(community) ?? NEUTRAL_COLOR;
+  const {minuend, subtrahend} = data.diff;
+  const details = topic => [
+    `Difference (${nameOf(minuend)} minus ${nameOf(subtrahend)}, adjusted for length and post vs. comment): ` +
+      `${formatPoints(topic.diff)} points (90% CI ${formatPoints(topic.ci90[0])} to ${formatPoints(topic.ci90[1])})`,
+    `Keywords: ${topic.keywords.join(', ')}`
+  ];
+
+  const outliers = Object.values(data.outlier_share);
+  const outlierShare = outliers.reduce((sum, share) => sum + share, 0) / outliers.length;
+  document.getElementById('compare-topics-subtitle').textContent =
+    'One BERTopic model fit on posts and comments from both communities, with condition names masked. ' +
+    `About ${Math.round(outlierShare * 10) * 10}% of posts and comments fit no topic and aren't shown.`;
+
+  const legend = document.getElementById('compare-topics-legend');
+  legend.replaceChildren(...data.communities.map(community => {
+    const item = createElement('span');
+    item.append(swatch(colorOf(community)), nameOf(community));
+    return item;
+  }));
+
+  // Same x axis for every group: 0 to just past the largest share, rounded up to a whole percent
+  const allTopics = data.groups.flatMap(group => group.topics);
+  const xMax = Math.ceil((Math.max(...allTopics.flatMap(topic => Object.values(topic.shares))) * 100) + 0.25);
+
+  const container = document.getElementById('compare-topics-groups');
+  container.replaceChildren();
+  for (const [index, group] of data.groups.entries()) {
+    const isLast = index === data.groups.length - 1;
+    const heading = createElement('h6', 'mt-3 mb-1', group.title);
+    const wrapper = createElement('div', 'c-chart-wrapper');
+    wrapper.style.height = `${(group.topics.length * TOPIC_ROW_HEIGHT) + (isLast ? 64 : 36)}px`;
+    const canvas = createElement('canvas', 'chart');
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', `${group.title}: ${group.topics.map(topic => topic.label).join(', ')}`);
+    wrapper.append(canvas);
+    container.append(heading, wrapper);
+
+    const shares = community => group.topics.map(topic => topic.shares[community] * 100);
+    const chart = new Chart(canvas, {
+      data: {
+        labels: group.topics.map(topic => topic.label),
+        datasets: [
+          ...data.communities.map(community => ({
+            type: 'line',
+            label: nameOf(community),
+            data: shares(community),
+            showLine: false,
+            backgroundColor: colorOf(community),
+            borderColor: colorOf(community),
+            pointRadius: 6,
+            pointHoverRadius: 7,
+            order: 1
+          })),
+          {
+            type: 'bar',
+            label: 'range',
+            data: group.topics.map(topic => {
+              const values = Object.values(topic.shares).map(share => share * 100);
+              return [Math.min(...values), Math.max(...values)];
+            }),
+            backgroundColor: NEUTRAL_COLOR,
+            barThickness: 2,
+            order: 2
+          }
+        ]
+      },
+      options: {
+        indexAxis: 'y',
+        maintainAspectRatio: false,
+        interaction: {mode: 'index', axis: 'y', intersect: false},
+        plugins: {
+          legend: {display: false},
+          tooltip: {
+            mode: 'index',
+            axis: 'y',
+            intersect: false,
+            external: topicTooltip,
+            filter: item => item.dataset.type === 'line',
+            callbacks: {
+              label: item => `${item.dataset.label}: ${item.parsed.x.toFixed(1)}%`
+            }
+          }
+        },
+        scales: {
+          x: {
+            min: 0,
+            max: xMax,
+            border: {color: borderColor()},
+            grid: {color: borderColor()},
+            ticks: {color: bodyColor(), stepSize: 1, callback: percentTick},
+            title: {display: isLast, text: 'Share of held-out posts and comments', color: bodyColor()}
+          },
+          y: {
+            grid: {display: false},
+            ticks: {color: bodyColor(), autoSkip: false},
+            afterFit: scale => {
+              scale.width = TOPIC_LABEL_WIDTH;
+            }
+          }
+        }
+      }
+    });
+    chart.$topics = group.topics;
+    chart.$details = details;
+  }
+};
+
+const loadTopics = async subreddits => {
+  try {
+    renderTopics(await fetchJSON('data/topics/topics.json'), subreddits);
+  } catch (error) {
+    document.getElementById('compare-topics-subtitle').textContent = error.message;
+  }
+};
+
 const compareRange = createDateRange('compare', updateCompare);
 
 const setupCompare = communities => {
@@ -341,6 +489,9 @@ const setupCompare = communities => {
 const init = async () => {
   const data = await loadCommunities({comments: true});
   setupCompare(data ? [...data.loaded.values()] : []);
+  if (data && data.loaded.size >= 2) {
+    loadTopics(data.subreddits);
+  }
 };
 
 init();
