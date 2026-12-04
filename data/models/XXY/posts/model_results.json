@@ -1,0 +1,79 @@
+{
+  "community": "XXY",
+  "task": "posts",
+  "label": "Post type",
+  "noun": "post",
+  "n": 222,
+  "models": [
+    {
+      "name": "Majority-class baseline",
+      "source": "hand-entered",
+      "n": 222,
+      "test_set": null,
+      "accuracy": 0.446,
+      "macro_f1": 0.154,
+      "macro_precision": 0.111,
+      "macro_recall": 0.25
+    },
+    {
+      "name": "Stratified random baseline",
+      "source": "hand-entered",
+      "n": 222,
+      "test_set": null,
+      "accuracy": 0.32,
+      "macro_f1": 0.231,
+      "macro_precision": 0.231,
+      "macro_recall": 0.233
+    },
+    {
+      "name": "TF-IDF + LR",
+      "source": "hand-entered",
+      "n": 222,
+      "test_set": null,
+      "accuracy": 0.644,
+      "macro_f1": 0.635,
+      "macro_precision": 0.718,
+      "macro_recall": 0.595
+    },
+    {
+      "name": "TF-IDF + SVM",
+      "source": "hand-entered",
+      "n": 222,
+      "test_set": null,
+      "accuracy": 0.613,
+      "macro_f1": 0.616,
+      "macro_precision": 0.701,
+      "macro_recall": 0.575
+    },
+    {
+      "name": "DistilBERT (max 256)",
+      "source": "hand-entered",
+      "n": 222,
+      "test_set": null,
+      "accuracy": 0.734,
+      "macro_f1": 0.542,
+      "macro_precision": 0.541,
+      "macro_recall": 0.543
+    },
+    {
+      "name": "DistilBERT (max 512)",
+      "source": "hand-entered",
+      "n": 222,
+      "test_set": null,
+      "accuracy": 0.73,
+      "macro_f1": 0.539,
+      "macro_precision": 0.539,
+      "macro_recall": 0.539
+    },
+    {
+      "name": "Qwen3-4B few-shot",
+      "source": "hand-entered",
+      "n": 222,
+      "test_set": null,
+      "accuracy": 0.682,
+      "macro_f1": 0.568,
+      "macro_precision": 0.585,
+      "macro_recall": 0.735
+    }
+  ]
+}

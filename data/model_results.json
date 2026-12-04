@@ -2,13 +2,139 @@
   "about": "Results entered by hand from the notebooks. scripts/build_models.py shows them for models without prediction files in data/predictions/; a model with prediction files uses the numbers computed from them. Metric ids: accuracy, macro_f1, macro_precision, macro_recall; n is the test-set size.",
   "tasks": {
     "posts": [
-      {"name": "Majority-class baseline", "results": {"kallmann_syndrome": {"n": 148, "accuracy": 0.426, "macro_f1": 0.149}}},
-      {"name": "Stratified random baseline", "results": {"kallmann_syndrome": {"n": 148, "accuracy": 0.236, "macro_f1": 0.178}}},
-      {"name": "TF-IDF + LR", "results": {"kallmann_syndrome": {"n": 148, "accuracy": 0.547, "macro_f1": 0.401}}},
-      {"name": "TF-IDF + SVM", "results": {"kallmann_syndrome": {"n": 148, "accuracy": 0.52, "macro_f1": 0.349}}},
-      {"name": "DistilBERT (max 256)", "results": {"kallmann_syndrome": {"n": 148, "accuracy": 0.622, "macro_f1": 0.394}}},
-      {"name": "DistilBERT (max 512)", "results": {"kallmann_syndrome": {"n": 148, "accuracy": 0.669, "macro_f1": 0.462}}},
-      {"name": "Qwen3-4B few-shot", "results": {"kallmann_syndrome": {"n": 148, "accuracy": 0.676, "macro_f1": 0.568}}}
+      {
+        "name": "Majority-class baseline",
+        "results": {
+          "kallmann_syndrome": {
+            "n": 148,
+            "accuracy": 0.426,
+            "macro_f1": 0.149,
+            "macro_precision": 0.106,
+            "macro_recall": 0.25
+          },
+          "XXY": {
+            "n": 222,
+            "accuracy": 0.446,
+            "macro_f1": 0.154,
+            "macro_precision": 0.111,
+            "macro_recall": 0.25
+          }
+        }
+      },
+      {
+        "name": "Stratified random baseline",
+        "results": {
+          "kallmann_syndrome": {
+            "n": 148,
+            "accuracy": 0.236,
+            "macro_f1": 0.178,
+            "macro_precision": 0.178,
+            "macro_recall": 0.178
+          },
+          "XXY": {
+            "n": 222,
+            "accuracy": 0.32,
+            "macro_f1": 0.231,
+            "macro_precision": 0.231,
+            "macro_recall": 0.233
+          }
+        }
+      },
+      {
+        "name": "TF-IDF + LR",
+        "results": {
+          "kallmann_syndrome": {
+            "n": 148,
+            "accuracy": 0.547,
+            "macro_f1": 0.401,
+            "macro_precision": 0.388,
+            "macro_recall": 0.386
+          },
+          "XXY": {
+            "n": 222,
+            "accuracy": 0.644,
+            "macro_f1": 0.635,
+            "macro_precision": 0.718,
+            "macro_recall": 0.595
+          }
+        }
+      },
+      {
+        "name": "TF-IDF + SVM",
+        "results": {
+          "kallmann_syndrome": {
+            "n": 148,
+            "accuracy": 0.52,
+            "macro_f1": 0.349,
+            "macro_precision": 0.336,
+            "macro_recall": 0.352
+          },
+          "XXY": {
+            "n": 222,
+            "accuracy": 0.613,
+            "macro_f1": 0.616,
+            "macro_precision": 0.701,
+            "macro_recall": 0.575
+          }
+        }
+      },
+      {
+        "name": "DistilBERT (max 256)",
+        "results": {
+          "kallmann_syndrome": {
+            "n": 148,
+            "accuracy": 0.642,
+            "macro_f1": 0.386,
+            "macro_precision": 0.484,
+            "macro_recall": 0.428
+          },
+          "XXY": {
+            "n": 222,
+            "accuracy": 0.734,
+            "macro_f1": 0.542,
+            "macro_precision": 0.541,
+            "macro_recall": 0.543
+          }
+        }
+      },
+      {
+        "name": "DistilBERT (max 512)",
+        "results": {
+          "kallmann_syndrome": {
+            "n": 148,
+            "accuracy": 0.655,
+            "macro_f1": 0.405,
+            "macro_precision": 0.437,
+            "macro_recall": 0.44
+          },
+          "XXY": {
+            "n": 222,
+            "accuracy": 0.73,
+            "macro_f1": 0.539,
+            "macro_precision": 0.539,
+            "macro_recall": 0.539
+          }
+        }
+      },
+      {
+        "name": "Qwen3-4B few-shot",
+        "results": {
+          "kallmann_syndrome": {
+            "n": 148,
+            "accuracy": 0.676,
+            "macro_f1": 0.568,
+            "macro_precision": 0.649,
+            "macro_recall": 0.335
+          },
+          "XXY": {
+            "n": 222,
+            "accuracy": 0.682,
+            "macro_f1": 0.568,
+            "macro_precision": 0.585,
+            "macro_recall": 0.735
+          }
+        }
+      }
     ]
   }
 }

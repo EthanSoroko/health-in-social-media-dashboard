@@ -11,7 +11,9 @@
       "n": 148,
       "test_set": null,
       "accuracy": 0.426,
-      "macro_f1": 0.149
+      "macro_f1": 0.149,
+      "macro_precision": 0.106,
+      "macro_recall": 0.25
     },
     {
       "name": "Stratified random baseline",
@@ -19,7 +21,9 @@
       "n": 148,
       "test_set": null,
       "accuracy": 0.236,
-      "macro_f1": 0.178
+      "macro_f1": 0.178,
+      "macro_precision": 0.178,
+      "macro_recall": 0.178
     },
     {
       "name": "TF-IDF + LR",
@@ -27,7 +31,9 @@
       "n": 148,
       "test_set": null,
       "accuracy": 0.547,
-      "macro_f1": 0.401
+      "macro_f1": 0.401,
+      "macro_precision": 0.388,
+      "macro_recall": 0.386
     },
     {
       "name": "TF-IDF + SVM",
@@ -35,23 +41,29 @@
       "n": 148,
       "test_set": null,
       "accuracy": 0.52,
-      "macro_f1": 0.349
+      "macro_f1": 0.349,
+      "macro_precision": 0.336,
+      "macro_recall": 0.352
     },
     {
       "name": "DistilBERT (max 256)",
       "source": "hand-entered",
       "n": 148,
       "test_set": null,
-      "accuracy": 0.622,
-      "macro_f1": 0.394
+      "accuracy": 0.642,
+      "macro_f1": 0.386,
+      "macro_precision": 0.484,
+      "macro_recall": 0.428
     },
     {
       "name": "DistilBERT (max 512)",
       "source": "hand-entered",
       "n": 148,
       "test_set": null,
-      "accuracy": 0.669,
-      "macro_f1": 0.462
+      "accuracy": 0.655,
+      "macro_f1": 0.405,
+      "macro_precision": 0.437,
+      "macro_recall": 0.44
     },
     {
       "name": "Qwen3-4B few-shot",
@@ -59,7 +71,9 @@
       "n": 148,
       "test_set": null,
       "accuracy": 0.676,
-      "macro_f1": 0.568
+      "macro_f1": 0.568,
+      "macro_precision": 0.649,
+      "macro_recall": 0.335
     }
   ]
 }

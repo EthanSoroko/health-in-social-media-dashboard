@@ -28,6 +28,13 @@
         "TF-IDF + LR",
         "TF-IDF + SVM"
       ]
+    },
+    {
+      "community": "XXY",
+      "task": "posts",
+      "predictions": false,
+      "legacy": false,
+      "chart_models": []
     }
   ],
   "topic_map": false
