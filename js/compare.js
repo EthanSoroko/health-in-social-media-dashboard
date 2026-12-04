@@ -360,6 +360,9 @@ const renderTopics = (data, subreddits) => {
   document.getElementById('compare-topics-subtitle').textContent =
     'One BERTopic model fit on posts and comments from both communities, with condition names masked. ' +
     `About ${Math.round(outlierShare * 10) * 10}% of posts and comments fit no topic and aren't shown.`;
+  document.getElementById('compare-topics-equal').textContent = data.equal_rate_topics === 0 ?
+    'No topic was shown to be discussed at equal rates in both communities.' :
+    `${pluralize(data.equal_rate_topics, 'topic')} ${data.equal_rate_topics === 1 ? 'was' : 'were'} shown to be discussed at equal rates in both communities.`;
 
   const legend = document.getElementById('compare-topics-legend');
   legend.replaceChildren(...data.communities.map(community => {

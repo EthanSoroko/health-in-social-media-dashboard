@@ -185,7 +185,9 @@ python3 scripts/build_topics.py --check   # check that it's up to date
 ```
 
 Rerun it after changing `topic_labels.csv` or replacing the BERTopic results CSV. Every topic in the
-results needs a label. Topic -1 (documents that fit no topic) isn't shown as a row; its shares give
+results needs a label. Topics the CSV calls "shared" are shown under Inconclusive: no topic passes
+the ratio equivalence test (`q_ratio_equiv` < 0.05), and `equal_rate_topics` in topics.json counts
+the ones that do, for the note under the subtitle. Topic -1 (documents that fit no topic) isn't shown as a row; its shares give
 the "fit no topic" percentage in the subtitle. Topics are grouped by the CSV's `category` column and
 sorted within a group by the size of `diff`, the r/XXY minus r/kallmann_syndrome difference from a
 regression adjusted for length and post vs. comment, so it isn't exactly the gap between the two shares.

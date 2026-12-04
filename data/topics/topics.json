@@ -11,6 +11,7 @@
     "kallmann_syndrome": 0.6121819583654587,
     "XXY": 0.5868499863871495
   },
+  "equal_rate_topics": 0,
   "groups": [
     {
       "category": "more kallmann",
@@ -253,145 +254,6 @@
       ]
     },
     {
-      "category": "shared",
-      "title": "Discussed at similar rates",
-      "topics": [
-        {
-          "topic": 22,
-          "label": "Social life",
-          "keywords": [
-            "friends",
-            "social",
-            "people",
-            "talk"
-          ],
-          "shares": {
-            "kallmann_syndrome": 0.0065535851966075555,
-            "XXY": 0.0025864416008712222
-          },
-          "diff": -0.003392096785369797,
-          "ci90": [
-            -0.006188153156076511,
-            -0.000596040414663082
-          ]
-        },
-        {
-          "topic": 27,
-          "label": "Libido",
-          "keywords": [
-            "libido",
-            "sex",
-            "times",
-            "high"
-          ],
-          "shares": {
-            "kallmann_syndrome": 0.003469545104086353,
-            "XXY": 0.004628369180506398
-          },
-          "diff": 0.0018958890088296052,
-          "ci90": [
-            -0.0011924516237826397,
-            0.00498422964144185
-          ]
-        },
-        {
-          "topic": 20,
-          "label": "Information & thanks",
-          "keywords": [
-            "unfair",
-            "information",
-            "hey",
-            "excellent"
-          ],
-          "shares": {
-            "kallmann_syndrome": 0.008481110254433308,
-            "XXY": 0.011026408930029949
-          },
-          "diff": -0.0014947924367359107,
-          "ci90": [
-            -0.00610027688795855,
-            0.0031106920144867295
-          ]
-        },
-        {
-          "topic": 19,
-          "label": "Low T & diabetes",
-          "keywords": [
-            "testosterone",
-            "diabetes",
-            "levels",
-            "low"
-          ],
-          "shares": {
-            "kallmann_syndrome": 0.008481110254433308,
-            "XXY": 0.007759324802613667
-          },
-          "diff": -0.0013799118178278332,
-          "ci90": [
-            -0.0050556983251919905,
-            0.0022958746895363237
-          ]
-        },
-        {
-          "topic": 29,
-          "label": "Penis size",
-          "keywords": [
-            "penis",
-            "girth",
-            "size",
-            "erect"
-          ],
-          "shares": {
-            "kallmann_syndrome": 0.0038550501156515036,
-            "XXY": 0.003675469643343316
-          },
-          "diff": -0.0006569783155444616,
-          "ci90": [
-            -0.005006858297087309,
-            0.0036929016659983855
-          ]
-        },
-        {
-          "topic": 25,
-          "label": "Looking younger",
-          "keywords": [
-            "look",
-            "younger",
-            "age",
-            "years"
-          ],
-          "shares": {
-            "kallmann_syndrome": 0.0065535851966075555,
-            "XXY": 0.009392866866321807
-          },
-          "diff": -0.00040656537451873277,
-          "ci90": [
-            -0.004780154577249083,
-            0.0039670238282116166
-          ]
-        },
-        {
-          "topic": 21,
-          "label": "Height",
-          "keywords": [
-            "height",
-            "tall",
-            "taller",
-            "shorter"
-          ],
-          "shares": {
-            "kallmann_syndrome": 0.006939090208172706,
-            "XXY": 0.008031581813231691
-          },
-          "diff": -0.00036776806002945816,
-          "ci90": [
-            -0.005468093470222823,
-            0.004732557350163907
-          ]
-        }
-      ]
-    },
-    {
       "category": "inconclusive",
       "title": "Inconclusive",
       "topics": [
@@ -602,6 +464,139 @@
           "ci90": [
             -0.00695942493566469,
             0.013985094901759334
+          ]
+        },
+        {
+          "topic": 22,
+          "label": "Social life",
+          "keywords": [
+            "friends",
+            "social",
+            "people",
+            "talk"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.0065535851966075555,
+            "XXY": 0.0025864416008712222
+          },
+          "diff": -0.003392096785369797,
+          "ci90": [
+            -0.006188153156076511,
+            -0.000596040414663082
+          ]
+        },
+        {
+          "topic": 27,
+          "label": "Libido",
+          "keywords": [
+            "libido",
+            "sex",
+            "times",
+            "high"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.003469545104086353,
+            "XXY": 0.004628369180506398
+          },
+          "diff": 0.0018958890088296052,
+          "ci90": [
+            -0.0011924516237826397,
+            0.00498422964144185
+          ]
+        },
+        {
+          "topic": 20,
+          "label": "Information & thanks",
+          "keywords": [
+            "unfair",
+            "information",
+            "hey",
+            "excellent"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.008481110254433308,
+            "XXY": 0.011026408930029949
+          },
+          "diff": -0.0014947924367359107,
+          "ci90": [
+            -0.00610027688795855,
+            0.0031106920144867295
+          ]
+        },
+        {
+          "topic": 19,
+          "label": "Low T & diabetes",
+          "keywords": [
+            "testosterone",
+            "diabetes",
+            "levels",
+            "low"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.008481110254433308,
+            "XXY": 0.007759324802613667
+          },
+          "diff": -0.0013799118178278332,
+          "ci90": [
+            -0.0050556983251919905,
+            0.0022958746895363237
+          ]
+        },
+        {
+          "topic": 29,
+          "label": "Penis size",
+          "keywords": [
+            "penis",
+            "girth",
+            "size",
+            "erect"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.0038550501156515036,
+            "XXY": 0.003675469643343316
+          },
+          "diff": -0.0006569783155444616,
+          "ci90": [
+            -0.005006858297087309,
+            0.0036929016659983855
+          ]
+        },
+        {
+          "topic": 25,
+          "label": "Looking younger",
+          "keywords": [
+            "look",
+            "younger",
+            "age",
+            "years"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.0065535851966075555,
+            "XXY": 0.009392866866321807
+          },
+          "diff": -0.00040656537451873277,
+          "ci90": [
+            -0.004780154577249083,
+            0.0039670238282116166
+          ]
+        },
+        {
+          "topic": 21,
+          "label": "Height",
+          "keywords": [
+            "height",
+            "tall",
+            "taller",
+            "shorter"
+          ],
+          "shares": {
+            "kallmann_syndrome": 0.006939090208172706,
+            "XXY": 0.008031581813231691
+          },
+          "diff": -0.00036776806002945816,
+          "ci90": [
+            -0.005468093470222823,
+            0.004732557350163907
           ]
         }
       ]
