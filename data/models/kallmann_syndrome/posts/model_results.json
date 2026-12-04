@@ -1,0 +1,65 @@
+{
+  "community": "kallmann_syndrome",
+  "task": "posts",
+  "label": "Post type",
+  "noun": "post",
+  "n": 148,
+  "models": [
+    {
+      "name": "Majority-class baseline",
+      "source": "hand-entered",
+      "n": 148,
+      "test_set": null,
+      "accuracy": 0.426,
+      "macro_f1": 0.149
+    },
+    {
+      "name": "Stratified random baseline",
+      "source": "hand-entered",
+      "n": 148,
+      "test_set": null,
+      "accuracy": 0.236,
+      "macro_f1": 0.178
+    },
+    {
+      "name": "TF-IDF + LR",
+      "source": "hand-entered",
+      "n": 148,
+      "test_set": null,
+      "accuracy": 0.547,
+      "macro_f1": 0.401
+    },
+    {
+      "name": "TF-IDF + SVM",
+      "source": "hand-entered",
+      "n": 148,
+      "test_set": null,
+      "accuracy": 0.52,
+      "macro_f1": 0.349
+    },
+    {
+      "name": "DistilBERT (max 256)",
+      "source": "hand-entered",
+      "n": 148,
+      "test_set": null,
+      "accuracy": 0.622,
+      "macro_f1": 0.394
+    },
+    {
+      "name": "DistilBERT (max 512)",
+      "source": "hand-entered",
+      "n": 148,
+      "test_set": null,
+      "accuracy": 0.669,
+      "macro_f1": 0.462
+    },
+    {
+      "name": "Qwen3-4B few-shot",
+      "source": "hand-entered",
+      "n": 148,
+      "test_set": null,
+      "accuracy": 0.676,
+      "macro_f1": 0.568
+    }
+  ]
+}

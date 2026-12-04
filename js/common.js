@@ -54,6 +54,25 @@ const doughnutTooltip = context => {
 // of its own: CoreUI's tooltip takes over the first <div> next to the canvas.
 const doughnutTooltipOptions = callbacks => ({position: 'outsideArc', external: doughnutTooltip, callbacks});
 
+// CoreUI's tooltip shows only the title and one line per dataset. Charts that need more set
+// chart.$details = dataPoint => [lines] and use external: detailsTooltip; the lines go below.
+const detailsTooltip = context => {
+  coreui.ChartJS.customTooltips(context);
+  const {chart, tooltip} = context;
+  const element = chart.canvas.parentNode.querySelector('.chartjs-tooltip');
+  if (!element || tooltip.opacity === 0 || !tooltip.dataPoints?.length || !chart.$details) {
+    return;
+  }
+  const body = element.querySelector('tbody');
+  for (const line of chart.$details(tooltip.dataPoints[0])) {
+    const row = createElement('tr');
+    const cell = createElement('td', '', line);
+    cell.style.borderWidth = 0;
+    row.append(cell);
+    body.append(row);
+  }
+};
+
 // Axis labels and legends use the page's body text size and font (Chart.js defaults to 12px)
 const bodyStyle = getComputedStyle(document.body);
 Chart.defaults.font.size = Number.parseFloat(bodyStyle.fontSize);

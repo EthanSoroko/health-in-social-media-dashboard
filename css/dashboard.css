@@ -228,3 +228,22 @@ body .chartjs-tooltip {
     text-indent: -1.1rem;
   }
 }
+
+/* Models: Confusion Matrix (cells shaded in js/models.js) */
+.confusion-matrix {
+  width: auto;
+  --cui-table-bg: transparent;
+}
+.confusion-matrix td,
+.confusion-matrix tbody th {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* Predicted category headers may wrap so six or more columns still fit */
+.confusion-matrix thead th {
+  vertical-align: bottom;
+}
+.confusion-matrix .confusion-cell {
+  min-width: 4.5rem;
+  border: 1px solid var(--cui-body-bg);
+}

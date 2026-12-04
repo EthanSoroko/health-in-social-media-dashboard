@@ -1,0 +1,34 @@
+{
+  "model_order": [
+    "Majority-class baseline",
+    "Stratified random baseline",
+    "TF-IDF + LR",
+    "TF-IDF + SVM",
+    "DistilBERT (max 256)",
+    "DistilBERT (max 512)",
+    "Qwen3-4B few-shot"
+  ],
+  "tasks": {
+    "posts": {
+      "label": "Post type",
+      "noun": "post"
+    },
+    "comments": {
+      "label": "Comment type",
+      "noun": "comment"
+    }
+  },
+  "results": [
+    {
+      "community": "kallmann_syndrome",
+      "task": "posts",
+      "predictions": true,
+      "legacy": true,
+      "chart_models": [
+        "TF-IDF + LR",
+        "TF-IDF + SVM"
+      ]
+    }
+  ],
+  "topic_map": false
+}

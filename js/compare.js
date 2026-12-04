@@ -329,25 +329,6 @@ const TOPIC_ROW_HEIGHT = 34;
 const TOPIC_LABEL_WIDTH = 210;
 const formatPoints = value => `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value * 100).toFixed(1)}`;
 
-// CoreUI's tooltip shows only the title and one line per dataset; add the topic's details below
-const topicTooltip = context => {
-  coreui.ChartJS.customTooltips(context);
-  const {chart, tooltip} = context;
-  const element = chart.canvas.parentNode.querySelector('.chartjs-tooltip');
-  if (!element || tooltip.opacity === 0 || !tooltip.dataPoints?.length) {
-    return;
-  }
-  const topic = chart.$topics[tooltip.dataPoints[0].dataIndex];
-  const body = element.querySelector('tbody');
-  for (const line of chart.$details(topic)) {
-    const row = createElement('tr');
-    const cell = createElement('td', '', line);
-    cell.style.borderWidth = 0;
-    row.append(cell);
-    body.append(row);
-  }
-};
-
 const renderTopics = (data, subreddits) => {
   const names = new Map(subreddits.map(subreddit => [subreddit.name, subreddit.display_name]));
   const nameOf = community => names.get(community) ?? community;
@@ -431,7 +412,7 @@ const renderTopics = (data, subreddits) => {
             mode: 'index',
             axis: 'y',
             intersect: false,
-            external: topicTooltip,
+            external: detailsTooltip,
             filter: item => item.dataset.type === 'line',
             callbacks: {
               label: item => `${item.dataset.label}: ${item.parsed.x.toFixed(1)}%`
@@ -457,8 +438,7 @@ const renderTopics = (data, subreddits) => {
         }
       }
     });
-    chart.$topics = group.topics;
-    chart.$details = details;
+    chart.$details = dataPoint => details(group.topics[dataPoint.dataIndex]);
   }
 };
 
