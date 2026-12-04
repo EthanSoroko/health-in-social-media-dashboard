@@ -284,3 +284,10 @@ body .chartjs-tooltip {
   min-width: 0;
   max-width: 100%;
 }
+
+/* Compare: Post Types over Time. The heading and subtitle shrink to the space beside the type
+   dropdown (the subtitle's length changes with the type), so the dropdown stays on the right */
+.compare-trend-heading {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
