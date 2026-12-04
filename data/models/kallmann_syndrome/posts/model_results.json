@@ -78,6 +78,42 @@
       }
     },
     {
+      "name": "DistilBERT (max 256)",
+      "source": "predictions",
+      "file": "kallmann_syndrome_bert_cv_predictions_256.csv",
+      "n": 737,
+      "folds": 5,
+      "test_set": "a947410aeedd",
+      "accuracy": 0.653981,
+      "macro_f1": 0.487979,
+      "macro_precision": 0.500735,
+      "macro_recall": 0.491265,
+      "std": {
+        "accuracy": 0.013386,
+        "macro_f1": 0.091043,
+        "macro_precision": 0.114958,
+        "macro_recall": 0.074968
+      }
+    },
+    {
+      "name": "DistilBERT (max 512)",
+      "source": "predictions",
+      "file": "kallmann_syndrome_bert_cv_predictions_512.csv",
+      "n": 737,
+      "folds": 5,
+      "test_set": "a947410aeedd",
+      "accuracy": 0.660783,
+      "macro_f1": 0.516566,
+      "macro_precision": 0.546803,
+      "macro_recall": 0.515898,
+      "std": {
+        "accuracy": 0.025838,
+        "macro_f1": 0.089962,
+        "macro_precision": 0.135206,
+        "macro_recall": 0.082665
+      }
+    },
+    {
       "name": "Qwen3-4B few-shot",
       "source": "predictions",
       "file": "kallmann_syndrome_qwen_few_shot_cv_predictions.csv",
