@@ -216,7 +216,7 @@ const updateCompareTrend = () => {
   });
   compareTrendChart.update();
   document.getElementById('compare-trend-subtitle').textContent =
-    `Share of each community's posts that are ${type}, per year, ${formatRange(from, to)}. Years with fewer than ${MIN_POSTS_PER_YEAR} posts are left out.`;
+    `Share of each community's posts that are ${type}, per year, ${formatRange(from, to)}. Years with <${MIN_POSTS_PER_YEAR} posts are left out.`;
 };
 compareTrendSelect.addEventListener('change', updateCompareTrend);
 
