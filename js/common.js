@@ -23,6 +23,37 @@ Chart.defaults.plugins.tooltip.position = 'nearest';
 Chart.defaults.plugins.tooltip.external = coreui.ChartJS.customTooltips;
 Chart.defaults.defaultFontColor = coreui.Utils.getStyle('--cui-body-color');
 
+// Doughnut tooltips sit just outside the ring, next to the hovered slice, so the count in the
+// center stays visible. The 'outsideArc' positioner puts the tooltip's anchor just past the
+// slice's outer edge; doughnutTooltip then shifts the box so it extends away from the center
+// (CoreUI's tooltip would otherwise hang centered below that point).
+const DOUGHNUT_TOOLTIP_GAP = 8; // px between the ring and the tooltip
+Chart.Tooltip.positioners.outsideArc = elements => {
+  if (elements.length === 0) {
+    return false;
+  }
+  const {x, y, startAngle, endAngle, outerRadius} = elements[0].element.getProps(['x', 'y', 'startAngle', 'endAngle', 'outerRadius'], true);
+  const angle = (startAngle + endAngle) / 2;
+  const distance = outerRadius + DOUGHNUT_TOOLTIP_GAP;
+  return {x: x + (Math.cos(angle) * distance), y: y + (Math.sin(angle) * distance)};
+};
+const doughnutTooltip = context => {
+  coreui.ChartJS.customTooltips(context);
+  const {chart, tooltip} = context;
+  const element = chart.canvas.parentNode.querySelector('.chartjs-tooltip');
+  if (!element || tooltip.opacity === 0) {
+    return;
+  }
+  const centerX = (chart.chartArea.left + chart.chartArea.right) / 2;
+  const centerY = (chart.chartArea.top + chart.chartArea.bottom) / 2;
+  const angle = Math.atan2(tooltip.caretY - centerY, tooltip.caretX - centerX);
+  // Right of center: box starts at the anchor; left: ends there; likewise above and below
+  element.style.transform = `translate(${-50 + (50 * Math.cos(angle))}%, ${-50 + (50 * Math.sin(angle))}%)`;
+};
+// Use as a doughnut's plugins.tooltip (with its own callbacks). The canvas needs a parent element
+// of its own: CoreUI's tooltip takes over the first <div> next to the canvas.
+const doughnutTooltipOptions = callbacks => ({position: 'outsideArc', external: doughnutTooltip, callbacks});
+
 // Axis labels and legends use the page's body text size and font (Chart.js defaults to 12px)
 const bodyStyle = getComputedStyle(document.body);
 Chart.defaults.font.size = Number.parseFloat(bodyStyle.fontSize);

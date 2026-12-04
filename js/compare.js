@@ -52,11 +52,14 @@ const createCompareDonuts = (prefix, {size}) => {
     const wrapper = createElement('div', 'breakdown-donut');
     wrapper.style.width = `${size}px`;
     wrapper.style.height = `${size}px`;
+    // The canvas gets its own parent so the tooltip doesn't take over the center count
+    const chartElement = createElement('div', 'breakdown-donut-chart');
     const canvas = createElement('canvas');
     canvas.setAttribute('aria-describedby', legend.id);
     canvas.setAttribute('aria-label', community.display_name);
+    chartElement.append(canvas);
     const center = createElement('div', 'breakdown-donut-center');
-    wrapper.append(canvas, center);
+    wrapper.append(chartElement, center);
     element.append(name, wrapper);
     const chart = new Chart(canvas, {
       type: 'doughnut',
@@ -66,14 +69,12 @@ const createCompareDonuts = (prefix, {size}) => {
         cutout: '62%',
         plugins: {
           legend: {display: false},
-          tooltip: {
-            callbacks: {
-              label: context => {
-                const total = context.dataset.data.reduce((sum, count) => sum + count, 0);
-                return `${context.label}: ${context.parsed} (${formatPercent(context.parsed / total)})`;
-              }
+          tooltip: doughnutTooltipOptions({
+            label: context => {
+              const total = context.dataset.data.reduce((sum, count) => sum + count, 0);
+              return `${context.label}: ${context.parsed} (${formatPercent(context.parsed / total)})`;
             }
-          }
+          })
         }
       }
     });
@@ -131,8 +132,8 @@ const createCompareDonuts = (prefix, {size}) => {
   };
 };
 
-const updateCompareWhat = createCompareDonuts('compare-what', {size: 180});
-const updateCompareWho = createCompareDonuts('compare-who', {size: 180});
+const updateCompareWhat = createCompareDonuts('compare-what', {size: 210});
+const updateCompareWho = createCompareDonuts('compare-who', {size: 210});
 const updateCompareCommentWhat = createCompareDonuts('compare-comment-what', {size: 240});
 
 // Line charts across communities: one line per community, gaps where there's no value

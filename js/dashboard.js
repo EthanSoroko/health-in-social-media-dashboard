@@ -307,14 +307,12 @@ const createBreakdown = prefix => {
         legend: {
           display: false
         },
-        tooltip: {
-          callbacks: {
-            label: context => {
-              const total = context.dataset.data.reduce((sum, count) => sum + count, 0);
-              return `${context.label}: ${context.parsed} (${formatPercent(context.parsed / total)})`;
-            }
+        tooltip: doughnutTooltipOptions({
+          label: context => {
+            const total = context.dataset.data.reduce((sum, count) => sum + count, 0);
+            return `${context.label}: ${context.parsed} (${formatPercent(context.parsed / total)})`;
           }
-        }
+        })
       }
     }
   });

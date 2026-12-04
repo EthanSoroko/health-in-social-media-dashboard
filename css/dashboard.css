@@ -7,6 +7,13 @@
   flex: 0 0 auto;
 }
 
+/* The canvas's own box: CoreUI's tooltip uses the first <div> beside the canvas, so the center
+   count must not share the canvas's parent */
+.breakdown-donut-chart {
+  position: absolute;
+  inset: 0;
+}
+
 /* Post count in the doughnut's hole */
 .breakdown-donut-center {
   position: absolute;
