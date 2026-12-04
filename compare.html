@@ -86,7 +86,7 @@
         <button class="btn-close d-lg-none" type="button" data-coreui-theme="dark" aria-label="Close" onclick="coreui.Sidebar.getInstance(document.querySelector('#sidebar')).toggle()"></button>
       </div>
       <ul class="sidebar-nav" data-coreui="navigation" data-simplebar>
-        <li class="nav-item">
+        <li class="nav-item dashboard-nav">
           <a class="nav-link" href="index.html">
             <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
               <path fill="var(--ci-primary-color, currentcolor)" d="M425.706 142.294A240 240 0 0 0 16 312v88h144v-32H48v-56c0-114.691 93.309-208 208-208s208 93.309 208 208v56H352v32h144v-88a238.43 238.43 0 0 0-70.294-169.706" class="ci-primary" />
@@ -95,9 +95,10 @@
             Dashboard
             <span class="badge badge-sm bg-info ms-auto d-none">NEW</span>
           </a>
+          <button class="dashboard-sections-toggle" type="button" aria-expanded="false" aria-controls="dashboard-sections" aria-label="Show dashboard sections"></button>
         </li>
-        <!-- Jump links to each section of the dashboard (they open the Dashboard page) -->
-        <li class="nav-group show dashboard-sections">
+        <!-- Jump links to each section of the dashboard (they open the Dashboard page), shown on hover (js/sidebar.js) -->
+        <li class="nav-group show dashboard-sections" id="dashboard-sections">
           <ul class="nav-group-items compact" aria-label="Dashboard sections">
             <li class="nav-item">
               <a class="nav-link" href="index.html#overview">
@@ -141,6 +142,15 @@
               <path fill="var(--ci-primary-color, currentcolor)" d="M152 240h32v-40h40v-32h-40v-40h-32v40h-40v32h40zm44.284 45.089L168 313.373l-28.284-28.284-22.627 22.627L145.373 336l-28.284 28.284 22.627 22.627L168 358.627l28.284 28.284 22.627-22.627L190.627 336l28.284-28.284zM288 168h112v32H288zm0 120h112v32H288zm0 64h112v32H288z" class="ci-primary" />
             </svg>
             Models
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="about.html">
+            <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5000 5000">
+              <!-- CoreUI's cil-info icon (from vendors/@coreui/icons), flipped from font to SVG coordinates -->
+              <path fill="var(--ci-primary-color, currentcolor)" transform="matrix(1 0 0 -1 0 5000)" d="M2500 4062.51953125H2841.0546875V3721.46484375H2500zM156.25 156.25H4843.75V4843.75H156.25zM468.75 4531.25H4531.25V468.75H468.75zM2786.259765625 1493.828125A176.953125 176.953125 0 0 0 2633.9160156249995 1406.26953125A176.3671875 176.3671875 0 0 0 2464.7070312499995 1632.412109375L2813.046875 2816.7578125A484.1503906249999 484.1503906249999 0 0 1 1901.3671875 3138.9453125L1786.93359375 2863.2226562499995L2075.576171875 2743.4374999999995L2190.0097656249995 3019.1699218749995A171.650390625 171.650390625 0 0 0 2513.2519531249995 2904.9121093749995L2164.9121093749995 1720.56640625A488.8671875 488.8671875 0 0 1 2633.876953125 1093.75A490.52734375 490.52734375 0 0 1 3056.240234375 1336.455078125L3203.7011718750005 1589.51171875L2933.720703125 1746.8847656250005z" />
+            </svg>
+            About
           </a>
         </li>
         <!-- Hidden for now: template sidebar items below (remove "d-none" to show again) -->
@@ -894,6 +904,7 @@
     <script src="vendors/chart.js/js/chart.umd.js"></script>
     <script src="vendors/@coreui/chartjs/js/coreui-chartjs.js"></script>
     <script src="vendors/@coreui/utils/js/index.js"></script>
+    <script src="js/sidebar.js"></script>
     <script src="js/common.js"></script>
     <script src="js/compare.js"></script>
   </body>

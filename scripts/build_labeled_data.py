@@ -1,4 +1,4 @@
-"""Build data/subreddits/<subreddit>/posts.json and comments.json from the labeled CSV exports.
+"""Build data/subreddits/<subreddit>/posts.json, comments.json and summary.json from the labeled CSV exports.
 
 Reads the two CSVs for one community from data/labeled/:
     r_<subreddit> Posts Labeled.csv            every post, with poster type (author_label) and post type (post_label)
@@ -7,7 +7,8 @@ Reads the two CSVs for one community from data/labeled/:
 Every post is kept. Some link posts have no Reddit metadata; they get no "score" or "comments"
 field. Every comment is kept too, including comments on posts that aren't in posts.json: they
 count toward comment totals and the labeled sample, but can't be shown under a post.
-See data/README.md for both file formats.
+summary.json holds the counts and dates the About page shows, so it doesn't have to load
+comments.json. See data/README.md for the file formats.
 
 Usage:
     python3 scripts/build_labeled_data.py <subreddit>              e.g. kallmann_syndrome or XXY
@@ -144,6 +145,18 @@ def build_comments(rows):
     return header, comments
 
 
+def summary(posts, comments):
+    """Counts and first/last dates of the posts and comments (shown on the About page)."""
+    dates = [post["date"] for post in posts] + [comment["date"] for comment in comments]
+    return {
+        "posts": len(posts),
+        "comments": len(comments),
+        "labeled_comments": sum("who" in comment or "what" in comment for comment in comments),
+        "first_date": min(dates),
+        "last_date": max(dates),
+    }
+
+
 def check(path, header, list_key, items):
     """Report how the built file differs from the one on disk (nothing is written)."""
     if not path.exists():
@@ -175,6 +188,7 @@ def main():
 
     write_json(out_dir / "posts.json", posts_header, "posts", posts)
     write_json(out_dir / "comments.json", comments_header, "comments", comments)
+    (out_dir / "summary.json").write_text(json.dumps(summary(posts, comments), indent=2) + "\n", encoding="utf-8")
     post_ids = {post["id"] for post in posts}
     labeled = sum("what" in comment or "who" in comment for comment in comments)
     on_posts = sum(comment["post_id"] in post_ids for comment in comments)

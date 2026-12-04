@@ -126,3 +126,49 @@ body .chartjs-tooltip {
   --cui-chartjs-tooltip-header-font-size: 1rem;
   --cui-chartjs-tooltip-body-font-size: 1rem;
 }
+
+/* ---------- Sidebar: Dashboard section links (shown on hover, see js/sidebar.js) ---------- */
+.sidebar-nav .dashboard-sections:not(.is-open) {
+  display: none;
+}
+.sidebar-nav .dashboard-nav {
+  position: relative;
+}
+/* Arrow that opens the section links; only shown on touch screens, where there's no hover.
+   Drawn like CoreUI's own nav-group arrow. */
+.dashboard-sections-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: none;
+  width: 3rem;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.dashboard-sections-toggle::after {
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: auto;
+  content: "";
+  background-color: var(--cui-sidebar-nav-group-indicator-color);
+  -webkit-mask-image: var(--cui-sidebar-nav-group-indicator-icon);
+  mask-image: var(--cui-sidebar-nav-group-indicator-icon);
+  transition: transform 0.15s;
+}
+.dashboard-sections-toggle[aria-expanded="true"]::after {
+  transform: rotate(180deg);
+}
+@media (hover: none) {
+  .dashboard-sections-toggle {
+    display: block;
+  }
+}
+
+/* ---------- About page: keep lines a readable length ---------- */
+.about-text > p,
+.about-text > ul {
+  max-width: 48rem;
+}

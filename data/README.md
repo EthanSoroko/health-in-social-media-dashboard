@@ -11,6 +11,7 @@ data/
       posts.json                   required
       predictions.json             optional (the "Actual vs. Predicted" chart)
       comments.json                optional (the Comments view, "View comments" links, Comment Type comparison)
+      summary.json                 counts and dates for the About page (written by scripts/build_labeled_data.py)
       test_predictions.csv         source for predictions.json (not read by the page)
     XXY/                           same files (no predictions yet)
   labeled/                         labeled CSV exports, source for posts.json and comments.json (not read by the page)
@@ -156,7 +157,8 @@ python3 scripts/build_labeled_data.py XXY
 python3 scripts/build_labeled_data.py kallmann_syndrome --check   # compare with the files on disk, write nothing
 ```
 
-Every post and comment is kept. Link posts without Reddit metadata get no `score` or `comments`
+The script also writes `summary.json` (post, comment and labeled comment counts, first and last
+date), which the About page reads instead of loading comments.json. Every post and comment is kept. Link posts without Reddit metadata get no `score` or `comments`
 field. The 850 labeled comments get `who` and `what`.
 
 ### From the health-social-media-viz page
