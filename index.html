@@ -87,7 +87,7 @@
       </div>
       <ul class="sidebar-nav" data-coreui="navigation" data-simplebar>
         <li class="nav-item">
-          <a class="nav-link" href="index.html">
+          <a class="nav-link active" href="index.html" aria-current="page">
             <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
               <path fill="var(--ci-primary-color, currentcolor)" d="M425.706 142.294A240 240 0 0 0 16 312v88h144v-32H48v-56c0-114.691 93.309-208 208-208s208 93.309 208 208v56H352v32h144v-88a238.43 238.43 0 0 0-70.294-169.706" class="ci-primary" />
               <path fill="var(--ci-primary-color, currentcolor)" d="M80 264h32v32H80zm160-136h32v32h-32zm-104 40h32v32h-32zm264 96h32v32h-32zm-102.778 71.1 69.2-144.173-28.85-13.848-69.183 144.135a64.141 64.141 0 1 0 28.833 13.886M256 416a32 32 0 1 1 32-32 32.036 32.036 0 0 1-32 32" class="ci-primary" />
@@ -96,7 +96,7 @@
             <span class="badge badge-sm bg-info ms-auto d-none">NEW</span>
           </a>
         </li>
-        <!-- Jump links to each section of the dashboard (highlighting handled in js/main.js) -->
+        <!-- Jump links to each section of the dashboard (highlighting handled in js/dashboard.js) -->
         <li class="nav-group show dashboard-sections">
           <ul class="nav-group-items compact" aria-label="Dashboard sections">
             <li class="nav-item">
@@ -123,19 +123,25 @@
                 <span data-comments-text="Comments">Posts</span>
               </a>
             </li>
-            <li class="nav-item">
-              <a class="nav-link" href="#predictions" data-section-link>
-                <span class="nav-icon"><span class="nav-icon-bullet"></span></span>
-                Actual vs. Predicted
-              </a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="#compare" data-section-link>
-                <span class="nav-icon"><span class="nav-icon-bullet"></span></span>
-                Compare Communities
-              </a>
-            </li>
           </ul>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="compare.html">
+            <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+              <path fill="var(--ci-primary-color, currentcolor)" d="M105.361 398.32A195.891 195.891 0 0 1 343.42 91.125l23.256-23.255A227.875 227.875 0 0 0 82.733 420.948 228.03 228.03 0 0 0 366.24 452.1l-23.312-23.312c-75.028 43.98-173.271 33.829-237.567-30.468" class="ci-primary" />
+              <path fill="var(--ci-primary-color, currentcolor)" d="M468.916 353.07a243.54 243.54 0 0 0 0-186.459 248 248 0 0 0-2.747-6.354 242.3 242.3 0 0 0-50.059-72.686L404.8 76.257l-11.317 11.314-172.27 172.269 172.63 172.631 10.957 10.953 11.31-11.314a242.2 242.2 0 0 0 49.452-71.358 249 249 0 0 0 3.354-7.682m-64.557-231.12a211.57 211.57 0 0 1 0 275.781L266.468 259.84Z" class="ci-primary" />
+            </svg>
+            Compare Communities
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="models.html">
+            <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+              <path fill="var(--ci-primary-color, currentcolor)" d="M472 40H40a24.03 24.03 0 0 0-24 24v384a24.03 24.03 0 0 0 24 24h432a24.03 24.03 0 0 0 24-24V64a24.03 24.03 0 0 0-24-24m-8 400H48V72h416Z" class="ci-primary" />
+              <path fill="var(--ci-primary-color, currentcolor)" d="M152 240h32v-40h40v-32h-40v-40h-32v40h-40v32h40zm44.284 45.089L168 313.373l-28.284-28.284-22.627 22.627L145.373 336l-28.284 28.284 22.627 22.627L168 358.627l28.284 28.284 22.627-22.627L190.627 336l28.284-28.284zM288 168h112v32H288zm0 120h112v32H288zm0 64h112v32H288z" class="ci-primary" />
+            </svg>
+            Models
+          </a>
         </li>
         <!-- Hidden for now: template sidebar items below (remove "d-none" to show again) -->
         <li class="d-none nav-title">UI Elements</li>
@@ -777,7 +783,7 @@
             </div>
             <div class="alert alert-danger mx-3 mb-3 d-none" id="load-error" role="alert"></div>
           </div>
-          <!-- Stat cards: values and sparklines are computed in js/main.js from the data files -->
+          <!-- Stat cards: values and sparklines are computed in js/dashboard.js from the data files -->
           <div class="row g-4 mb-4">
             <div class="col-sm-6 col-xl-3">
               <div class="card text-bg-primary">
@@ -914,135 +920,6 @@
               <nav aria-label="List pages">
                 <ul class="pagination pagination-sm mb-0" id="posts-pagination"></ul>
               </nav>
-            </div>
-          </div>
-          <!-- /.card-->
-          <div class="card mb-4 dashboard-section" id="predictions">
-            <div class="card-body">
-              <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
-                <div>
-                  <h4 class="card-title mb-0">Post Categories: Actual vs. Predicted</h4>
-                  <div class="small text-body-secondary" id="predictions-chart-subtitle"></div>
-                </div>
-                <div class="d-flex flex-wrap align-items-center gap-2" role="toolbar" aria-label="Prediction chart controls" id="predictions-controls">
-                  <label class="visually-hidden" for="predictions-chart-model">Model</label>
-                  <select class="form-select" id="predictions-chart-model" style="width: auto"></select>
-                  <div class="d-flex align-items-center gap-2">
-                    <label class="visually-hidden" for="predictions-chart-from">From</label>
-                    <input class="form-control" id="predictions-chart-from" type="date" style="width: auto">
-                    <span class="text-body-secondary">to</span>
-                    <label class="visually-hidden" for="predictions-chart-to">To</label>
-                    <input class="form-control" id="predictions-chart-to" type="date" style="width: auto">
-                    <button class="btn btn-link px-1" id="predictions-chart-reset" type="button">Reset</button>
-                  </div>
-                </div>
-              </div>
-              <div id="predictions-content">
-                <div class="invalid-feedback d-block text-end" id="predictions-chart-error" style="min-height: 1.25rem"></div>
-                <div class="c-chart-wrapper" style="height: 300px; margin-top: 20px">
-                  <canvas class="chart" id="predictions-chart" height="300"></canvas>
-                </div>
-              </div>
-              <p class="text-body-secondary mt-3 mb-0 d-none" id="predictions-empty">No model predictions for this community yet.</p>
-            </div>
-          </div>
-          <!-- /.card-->
-          <!-- Compare Communities: every ready community side by side, drawn in js/main.js -->
-          <div class="card mb-4 dashboard-section" id="compare">
-            <div class="card-body">
-              <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
-                <div>
-                  <h4 class="card-title mb-0">Compare Communities</h4>
-                  <div class="small text-body-secondary" id="compare-subtitle"></div>
-                </div>
-                <div class="d-flex flex-wrap align-items-center gap-2" role="toolbar" aria-label="Comparison controls" data-compare-content>
-                  <div class="d-flex align-items-center gap-2">
-                    <label class="visually-hidden" for="compare-from">From</label>
-                    <input class="form-control" id="compare-from" type="date" style="width: auto">
-                    <span class="text-body-secondary">to</span>
-                    <label class="visually-hidden" for="compare-to">To</label>
-                    <input class="form-control" id="compare-to" type="date" style="width: auto">
-                    <button class="btn btn-link px-1" id="compare-reset" type="button">Reset</button>
-                  </div>
-                </div>
-              </div>
-              <div class="invalid-feedback d-block text-end" id="compare-error" style="min-height: 1.25rem" data-compare-content></div>
-              <p class="text-body-secondary mt-3 mb-0 d-none" id="compare-empty">More communities will be added.</p>
-            </div>
-            <div class="card-body border-top" data-compare-content>
-              <div class="d-flex flex-wrap align-items-baseline gap-2 mb-3">
-                <h5 class="mb-0">Post Type and Poster Type</h5>
-                <span class="small text-body-secondary" id="compare-types-subtitle"></span>
-              </div>
-              <div class="row g-4">
-                <div class="col-lg-6">
-                  <h6 class="text-body-secondary">Post Type</h6>
-                  <div class="c-chart-wrapper" id="compare-what-wrapper">
-                    <canvas id="compare-what-chart" role="img" aria-label="Share of each community's posts by post type"></canvas>
-                  </div>
-                </div>
-                <div class="col-lg-6">
-                  <h6 class="text-body-secondary">Poster Type</h6>
-                  <div class="c-chart-wrapper" id="compare-who-wrapper">
-                    <canvas id="compare-who-chart" role="img" aria-label="Share of each community's posts by poster type"></canvas>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="card-body border-top" data-compare-content>
-              <div class="d-flex flex-wrap align-items-baseline gap-2 mb-3">
-                <h5 class="mb-0">Comment Type</h5>
-                <span class="small text-body-secondary" id="compare-comments-subtitle"></span>
-              </div>
-              <div class="c-chart-wrapper" id="compare-comment-what-wrapper">
-                <canvas id="compare-comment-what-chart" role="img" aria-label="Share of each community's labeled comments by comment type"></canvas>
-              </div>
-              <p class="text-body-secondary mb-0 d-none" id="compare-comments-empty"></p>
-            </div>
-            <div class="card-body border-top" data-compare-content>
-              <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
-                <div>
-                  <h5 class="mb-0">Post Types over Time</h5>
-                  <div class="small text-body-secondary" id="compare-trend-subtitle"></div>
-                </div>
-                <div>
-                  <label class="visually-hidden" for="compare-trend-type">Post type</label>
-                  <select class="form-select" id="compare-trend-type" style="width: auto"></select>
-                </div>
-              </div>
-              <div class="c-chart-wrapper" style="height: 300px">
-                <canvas class="chart" id="compare-trend-chart" height="300" role="img" aria-label="Share of each community's posts with the chosen post type, per year"></canvas>
-              </div>
-            </div>
-            <div class="card-body border-top" data-compare-content>
-              <div class="mb-3">
-                <h5 class="mb-0">Activity over Time</h5>
-                <div class="small text-body-secondary" id="compare-activity-subtitle"></div>
-              </div>
-              <div class="c-chart-wrapper" style="height: 300px">
-                <canvas class="chart" id="compare-activity-chart" height="300" role="img" aria-label="Posts per month as a share of each community's posts"></canvas>
-              </div>
-            </div>
-            <div class="card-body border-top" data-compare-content>
-              <div class="d-flex flex-wrap align-items-baseline gap-2 mb-3">
-                <h5 class="mb-0">Data Coverage</h5>
-                <span class="small text-body-secondary" id="compare-table-subtitle"></span>
-              </div>
-              <div class="table-responsive">
-                <table class="table table-sm mb-0" id="compare-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Community</th>
-                      <th scope="col" class="text-end">Posts</th>
-                      <th scope="col" class="text-end">Comments</th>
-                      <th scope="col" class="text-end">Labeled comments</th>
-                      <th scope="col">Date range</th>
-                    </tr>
-                  </thead>
-                  <tbody></tbody>
-                </table>
-              </div>
-              <div class="small text-body-secondary mt-2">Comments are the comments in the collected data, which can differ from the comment counts Reddit shows on posts.</div>
             </div>
           </div>
           <!-- /.card-->
@@ -2373,6 +2250,7 @@
     <script src="vendors/chart.js/js/chart.umd.js"></script>
     <script src="vendors/@coreui/chartjs/js/coreui-chartjs.js"></script>
     <script src="vendors/@coreui/utils/js/index.js"></script>
-    <script src="js/main.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/dashboard.js"></script>
   </body>
 </html>
