@@ -160,7 +160,7 @@ const updateStatCards = () => {
       updateSparklines({years: [], counts: []}, 'Comments');
       setStat('stat-first', 'n/a', 'Comments');
       setStat('stat-second', 'n/a', 'Comments per post');
-      setStat('stat-patient-share', 'n/a', 'Patient commenters (labeled sample)');
+      setStat('stat-patient-share', 'n/a', 'Patient commenters');
       setStat('stat-busiest-year', 'n/a', 'Busiest year');
       return;
     }
@@ -171,7 +171,7 @@ const updateStatCards = () => {
     // Only comments on posts in posts.json, so the ratio matches the posts it divides by
     const onKnownPosts = comments.filter(comment => comment.post).length;
     setStat('stat-second', (onKnownPosts / community.posts.length).toFixed(1), 'Comments per post');
-    setStat('stat-patient-share', community.commentsHaveWho ? formatPercent(patientShare(comments.filter(comment => comment.who))) : 'n/a', 'Patient commenters (labeled sample)');
+    setStat('stat-patient-share', community.commentsHaveWho ? formatPercent(patientShare(comments.filter(comment => comment.who))) : 'n/a', 'Patient commenters');
     setStat('stat-busiest-year', String(busiest.year), `Busiest year, ${pluralize(busiest.count, 'comment')}`);
     return;
   }
