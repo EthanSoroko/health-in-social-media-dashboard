@@ -76,6 +76,24 @@
         "macro_precision": 0.009382,
         "macro_recall": 0.071783
       }
+    },
+    {
+      "name": "Qwen3-4B few-shot",
+      "source": "predictions",
+      "file": "xxy_qwen_few_shot_cv_predictions.csv",
+      "n": 1106,
+      "folds": 5,
+      "test_set": "20bc37708d9f",
+      "accuracy": 0.666345,
+      "macro_f1": 0.587463,
+      "macro_precision": 0.593468,
+      "macro_recall": 0.738298,
+      "std": {
+        "accuracy": 0.044211,
+        "macro_f1": 0.060513,
+        "macro_precision": 0.057273,
+        "macro_recall": 0.026491
+      }
     }
   ]
 }
