@@ -312,6 +312,19 @@ The script also writes `summary.json` (post, comment and labeled comment counts,
 date), which the About page reads instead of loading comments.json. Every post and comment is kept. Link posts without Reddit metadata get no `score` or `comments`
 field. The 850 labeled comments get `who` and `what`.
 
+The labeled CSVs themselves come from the team repo's current processing (posts and comments of at
+least 5 words), so every community uses the same filter. When the team updates its processed files,
+rebuild them, then rerun the two commands above:
+
+```bash
+python3 scripts/build_labeled_csvs.py /path/to/HealthInSocialMedia
+```
+
+Posts take the team's labeled posts (`<prefix>_posts_train.csv` + `_test.csv`) with its single
+poster and post type. Comments take every comment in `<prefix>_comments_clean.csv`; the 850 comment
+labels exist only in these CSVs, so they're carried over from the existing file by id (the script
+stops without writing if a labeled comment is missing from the team's file).
+
 ### From the health-social-media-viz page
 
 For r/kallmann_syndrome both files were generated from the health-social-media-viz project's
